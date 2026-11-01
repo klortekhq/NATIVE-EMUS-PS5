@@ -150,7 +150,8 @@
       "pin": "dd44bbdc75437332ed22e3ba95126733419ef25a",
       "license": "GPL-3.0",
       "priority": "critical",
-      "cache_source": true,
+      "cache_source": false,
+      "upstream_status": "removed-upstream-2026-11",
       "categories": [
         "native-title",
         "elf",
@@ -233,7 +234,8 @@
       "pin": "dce74910af7f4274c48d05e0ae001b3038462588",
       "license": "GPL-3.0",
       "priority": "critical",
-      "cache_source": true,
+      "cache_source": false,
+      "upstream_status": "removed-upstream-2026-11",
       "categories": [
         "opengl",
         "agc",
