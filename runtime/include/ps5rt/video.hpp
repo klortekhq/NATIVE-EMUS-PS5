@@ -42,6 +42,9 @@ public:
 
   Result open() noexcept;
   Result present(const VideoFrame& frame) noexcept;
+  // Diagnostic readback of this process's last submitted registered buffer.
+  // This is not a system screenshot or proof of display scanout. New file only.
+  Result capture_submitted_ppm(const char* path) noexcept;
   void close() noexcept;
 
   [[nodiscard]] bool is_open() const noexcept;

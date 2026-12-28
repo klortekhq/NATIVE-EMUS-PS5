@@ -27,6 +27,25 @@
 extern "C" std::int32_t sceKernelUsleep(std::uint32_t);
 namespace {
 void trace(const char* stage,int value=0){int fd=open("/data/NATIVE-EMUS-PS5/frontend.log",O_WRONLY|O_CREAT|O_APPEND,0644);if(fd<0)return;char line[160];int n=std::snprintf(line,sizeof line,"%s %d\n",stage,value);if(n>0)write(fd,line,std::min<int>(n,sizeof(line)-1));close(fd);}
+void capture_request(ps5rt::VideoDevice& video,const shelf::Library& library,
+                     unsigned frames,unsigned controllers,unsigned buttons){
+ int fd=open("/data/NATIVE-EMUS-PS5/capture.request",O_RDONLY);if(fd<0)return;
+ char run[50]{};auto n=read(fd,run,sizeof(run)-1);close(fd);
+ if(n<=0||n>48){trace("capture.invalid_request");return;}
+ while(n>0&&(run[n-1]=='\n'||run[n-1]=='\r'))run[--n]=0;
+ if(!n)return;
+ for(int i=0;i<n;i++)if(!((run[i]>='a'&&run[i]<='z')||(run[i]>='A'&&run[i]<='Z')||(run[i]>='0'&&run[i]<='9')||run[i]=='-'||run[i]=='_')){trace("capture.invalid_request");return;}
+ // Consume an explicit local request; no remote input or automatic game launch.
+ unlink("/data/NATIVE-EMUS-PS5/capture.request");
+ char path[160];std::snprintf(path,sizeof path,"/data/NATIVE-EMUS-PS5/capture-%s.ppm",run);
+ auto result=video.capture_submitted_ppm(path);trace(result?"capture.saved":"capture.failed",result.native_code);
+ if(!result)return;
+ std::snprintf(path,sizeof path,"/data/NATIVE-EMUS-PS5/capture-%s.json",run);
+ fd=open(path,O_WRONLY|O_CREAT|O_EXCL,0644);if(fd<0)return;
+ char receipt[640];int size=std::snprintf(receipt,sizeof receipt,
+  "{\"title\":\"NEPS00001\",\"run\":\"%s\",\"source\":\"registered_videoout_buffer_last_submitted\",\"width\":1920,\"height\":1080,\"rendered_frames\":%u,\"connected_controllers\":%u,\"last_buttons\":%u,\"selection\":%zu,\"view\":%u,\"games\":%zu}\n",run,frames,controllers,buttons,library.index(),unsigned(library.layout()),library.games().size());
+ if(size>0&&size<int(sizeof receipt))write(fd,receipt,size);close(fd);
+}
 std::string read_catalog(const char* path){std::ifstream f(path,std::ios::binary|std::ios::ate);if(!f)return {};auto n=f.tellg();if(n<0||n>32*1024*1024)return {};std::string s(static_cast<std::size_t>(n),'\0');f.seekg(0);if(!f.read(s.data(),n))return {};return s;}
 struct CoverCache {
  struct Item{std::string path;shelf::Image art;};std::list<Item> items;
@@ -110,7 +129,7 @@ int main(int argc,char** argv){
  #endif
  auto evidence=[&](){shelf::Evidence ev{};if(auto*g=library.selected())for(auto& a:adapters)if(a.system==g->system&&a.verified&&a.run&&library.profile()==shelf::Profile::original){ev.runtime_adapter=true;ev.runtime_verified=true;}return ev;};
  bool quit=false,dirty=true;std::uint32_t last=0;int result=0;
- auto last_time=std::chrono::steady_clock::now();unsigned rendered=0;double render_total=0;unsigned last_count=99;
+ auto last_time=std::chrono::steady_clock::now();unsigned rendered=0;double render_total=0;unsigned last_count=99;unsigned capture_ticks=0;
  view.focus=float(library.index());float held_seconds=0.f,repeat_seconds=0.f;
  while(!quit){
   auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-last_time).count();last_time=now;
@@ -158,6 +177,7 @@ int main(int argc,char** argv){
    if(rendered%60==0)trace("frontend.mean_render_present_ms",int(render_total/rendered));
    dirty=false;
   }
+  if(rendered&&++capture_ticks>=60){capture_ticks=0;capture_request(video,library,rendered,count,view.last_buttons);}
   // Delta-time transitions render while moving; idle frames do not spin the renderer.
   (void)sceKernelUsleep(16000);
  }

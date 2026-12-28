@@ -69,3 +69,26 @@ shelf, selection and view change is pending. The prior photograph only establish
 visible output for the older production image. No cover art was supplied by this
 server catalog; the candidate uses original fallback case art. All launch validation
 gates remain in place.
+
+## On-console diagnostic capture
+
+The optional local capture request is handled by the running frontend. A file named
+`capture.request` in the application's data directory contains one unique ASCII
+run identifier (letters, digits, hyphen or underscore, at most 48 characters).
+Publish the completed request atomically through the existing authorized file
+transfer channel. The frontend consumes it once and creates new
+`capture-<run>.ppm` and `capture-<run>.json` files. Existing captures are never
+overwritten. No listener, remote input command or automatic game launch is added.
+
+The PPM is read on the PS5 from the application's **last submitted registered
+VideoOut buffer**, untiled at 1920 × 1080; it is not a host preview. The receipt
+records the run, title, rendered frame count, controller count, last input edge,
+selection, view and catalog size. Match these with the installed image digest,
+current title/focus log, request time and downloaded-file digest. Requesting a
+capture performs synchronous diagnostic disk I/O, so capture latency must not be
+reported as normal animation performance.
+
+This app-owned buffer readback is not an external system screenshot and does not
+prove TV scanout, display color calibration or physical button response. No
+other application's capture configuration or data is used. Physical input still
+requires real input events; changing model state in a host test is not a substitute.
