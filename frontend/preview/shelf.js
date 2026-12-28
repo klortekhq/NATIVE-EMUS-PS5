@@ -20,7 +20,7 @@ function render(){const current=game();state.visible=state.games.filter(g=>(!sta
 const currentIndex=current?state.visible.findIndex(g=>key(g)===key(current)):-1;
 state.selected=Math.max(0,Math.min(currentIndex>=0?currentIndex:state.selected,state.visible.length-1));
 systemButtons();$('shelf').className='shelf '+state.layout;$('shelf').replaceChildren();$('empty').hidden=state.visible.length>0;
-$('counter').textContent=state.visible.length.toLocaleString('es-ES')+' títulos';$('source').textContent=state.demo?'Demostración con títulos ficticios':'Catálogo local · sin conexión';$('onlyfav').setAttribute('aria-pressed',String(state.favoriteOnly));
+$('counter').textContent=state.visible.length.toLocaleString('es-ES')+(state.demo?' títulos':' entradas');$('source').textContent=state.demo?'Demostración con títulos ficticios':'Catálogo local · sin conexión';$('onlyfav').setAttribute('aria-pressed',String(state.favoriteOnly));
 renderWindow();updateSelection(false);}
 function renderWindow(){const shelf=$('shelf');const count=state.visible.length, selected=state.selected;
  // Window large libraries around selection instead of creating thousands of case DOM nodes.

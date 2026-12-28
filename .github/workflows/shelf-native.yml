@@ -45,6 +45,14 @@ jobs:
           SHELF_LINK_NES: ${{ matrix.linked_nes }}
           OUT: ${{ github.workspace }}/build/ps5/shelf-${{ matrix.variant }}
         run: bash frontend/tools/build_ps5.sh
+      - name: Preserve cross-linked PIE independently of external finalizer
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-shelf-${{ matrix.variant }}-pie-unvalidated
+          path: |
+            build/ps5/shelf-${{ matrix.variant }}/shelf_pie.elf
+            build/ps5/shelf-${{ matrix.variant }}/PIE_SHA256SUMS
+          if-no-files-found: error
       - name: Finalize native binary
         env:
           PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk

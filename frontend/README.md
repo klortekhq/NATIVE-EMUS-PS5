@@ -42,3 +42,5 @@ python3 -m unittest discover -s frontend/tests -p 'test_*.py'
 - [Mihawk RetroArch](https://github.com/mihawk-99/PS5_RetroArch), PS5SX2, existing ps5rt/corehost: native renderer, input, individual engine boundaries, firmware-specific tests. No cross-distribution ABI assumption.
 
 The `native-shelf-build` CI workflow uses the existing pinned public SDK and native finalizer. It builds menu-only and one FCEUmm archive link-contract candidates, with launch kept disabled. Artifacts, if successful, remain unvalidated until a real console test. The script can be invoked locally only with a compatible SDK already installed; it does not install or change the device.
+
+Build gate note: the cross-linked PIE is uploaded before the external finalizer, so the exact artefact survives a missing upstream finalization donor. A PIE alone is not an installable PS5 title.
