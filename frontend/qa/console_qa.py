@@ -1,6 +1,6 @@
 """Prepare and review one physical-console QA run, without connecting to PS5.
 
-Cindy's existing authorized transfer/launch workflow moves only the QA request,
+A user-configured local transfer/launch adapter moves only the QA request,
 unique fixture directory, and separate verified QA title; this script never
 deploys, changes payloads, reboots, or claims physical execution.
 """

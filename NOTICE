@@ -1,0 +1,18 @@
+NATIVE-EMUS-PS5
+Copyright (c) 2026 KLØRTEK HQ
+
+Canonical repository: https://github.com/klortekhq/NATIVE-EMUS-PS5
+
+Original platform glue (`runtime/`, `corehost/`), unified shelf frontend
+(`frontend/`), packaging scripts, QA tooling, and project documentation are
+authored by KLØRTEK HQ as an independent native PlayStation 5 homebrew project.
+
+Each integrated or referenced upstream emulator core, SDK, library, shader
+collection, and open-source BIOS/HLE implementation remains the copyright of
+its respective authors and continues to be governed by its own license. See
+ACKNOWLEDGMENTS.md and docs/THIRD-PARTY.md for full attribution and licensing
+boundaries.
+
+No game data, commercial ROMs/ISOs, copyrighted BIOS/firmware dumps, private
+cryptographic keys, or proprietary Sony SDK material is included in this
+repository.

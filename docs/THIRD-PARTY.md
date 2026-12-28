@@ -1,6 +1,6 @@
 # Third-Party and Upstream Policy
 
-NATIVE-EMUS-PS5 is an integration and porting project.
+NATIVE-EMUS-PS5 is an independent native PlayStation 5 emulation and integration project by KLØRTEK HQ. Full upstream credits appear in [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md), project notices in [`../NOTICE`](../NOTICE), and the ecosystem license matrix in [`NATIVE-PS5-EMULATOR-SURVEY.md`](NATIVE-PS5-EMULATOR-SURVEY.md).
 
 ## Upstream projects
 

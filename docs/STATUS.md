@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-12-28
 
 This document distinguishes **verified public scene progress** from **our repository implementation state**.
 
@@ -13,6 +13,10 @@ This document distinguishes **verified public scene progress** from **our reposi
 - M8 and earlier recovered artifacts remain documented separately under `legacy/` and `artifacts/`.
 
 A directory or contract does **not** mean that the corresponding emulator is already built or playable from this repository. Status claims remain evidence-based.
+
+## Unified 4-core / 7-system native shelf build (2026-12-28)
+
+The symbol-isolated static multi-core shelf now cross-builds with `ps5-payload-dev/sdk v0.42`, links four isolated cores across seven systems (`FCEUmm`: NES, `Genesis Plus GX`: SG-1000 / Master System / Game Gear / Mega Drive, `FreeIntv`: Intellivision, `O2EM`: Odyssey2 / Videopac) with `dyn_syms_defined=0`, finalizes cleanly with `--magic 0x1D3D154F` (`integrity: valid`), and packages verified 64 KiB `.exfat` images via `MkPFS 1.1.0` (`frontend/tools/package_exfat.py`). Host checks pass `23/23` CTest and `9/9` Python integration tests. **Physical PS5 hardware execution remains pending.**
 
 ## Repository-native PS5 cross-builds
 

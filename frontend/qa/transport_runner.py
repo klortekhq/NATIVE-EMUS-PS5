@@ -1,6 +1,6 @@
 """Run a prepared PS5 QA request through an explicitly configured local adapter.
 
-The adapter is Cindy's existing authorized mechanism. This does not discover
+The adapter is an explicit user-configured local mechanism. This does not discover
 addresses, install a title, send payloads, change firmware, or reboot a console.
 One launch only. A timeout is a BLOCKED result, never an automatic retry.
 """

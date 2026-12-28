@@ -1,7 +1,7 @@
 # Native-Only, Full-Console, and BIOS-Free / Open-HLE Strategy
 
 Date: 2026-12-28
-Authority: Owner directive (2026-12-28 17:42 CET), subordinate to the KLØRTEK Universal Master Objective and `NATIVE-EMUS-PS5` R5 subgoal.
+Scope: Native PS5 architecture, full-console coverage, and BIOS-free / open-HLE policy for `NATIVE-EMUS-PS5`.
 
 ## 1. Strict Native PS5 Architecture
 
@@ -91,5 +91,6 @@ All upstream adaptations must record source URL, pinned revision, license, compa
    - `PSSwanStation build34` (`PPSA99248`): GPU wait race fix, submit thread, and Mesa 2026-12-28 RADV updates.
    - `Eglantine-Community v1.2.0` + `tasarren/Lichii`: `ScratchBuffer`, `PipelineLayoutCache`, and `TextureCache` fixes.
    - `PS5_Mariachii` + `nxformat V1.0.4`, `premohq/PS5CEMU-HAR`, and `ps5-payload-dev/sdk v0.50` upgrade assessment.
-   - Recompilation and shared ecosystem references: `RecompCore`, `rexglue-sdk`, `KLOR-REFERENCES`, and `KLØR Engine`.
+   - Recompilation references: `RecompCore`, `rexglue-sdk`, `Retro-Runtime`, `ps3recomp`, and `PS2Recomp`.
+   - Full ecosystem comparison and credits: [`NATIVE-PS5-EMULATOR-SURVEY.md`](NATIVE-PS5-EMULATOR-SURVEY.md) and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).
 4. **Compatibility & honest reporting:** Every system transitions from tracked -> cross-built -> host-tested -> console-smoke -> gameplay-verified strictly via recorded evidence (`result.tsv`, logs, hashes).
