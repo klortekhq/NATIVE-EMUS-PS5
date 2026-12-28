@@ -14,8 +14,11 @@ endif()
 
 option(NATIVE_SHELF_PS5 "Build experimental native PS5 shelf executable with a public SDK toolchain" OFF)
 if(NATIVE_SHELF_PS5)
+  if(NOT TARGET ps5rt::ps5)
+    message(FATAL_ERROR "NATIVE_SHELF_PS5 requires PS5RT_BUILD_PS5_BACKEND=ON")
+  endif()
   add_executable(native-emu-shelf src/ps5_main.cpp)
-  target_link_libraries(native-emu-shelf PRIVATE native_emus::shelf ps5rt::ps5rt ps5rt::common)
+  target_link_libraries(native-emu-shelf PRIVATE native_emus::shelf ps5rt::ps5 ps5rt::ps5rt ps5rt::common)
 endif()
 
 # One actual corehost integration path. An archive is not itself runtime evidence.
