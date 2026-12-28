@@ -15,12 +15,13 @@ LM_FLAG=()
 if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
   LM_FLAG=(-lm)
 fi
-FLAGS=(-std=c++20 -O3 -DNDEBUG -march=znver2 -msse4.1 -mavx2 -fno-strict-aliasing -fno-exceptions -fvisibility=hidden -pthread -I"$ROOT/frontend/include" -I"$ROOT/runtime/include" -I"$ROOT/corehost/include")
+FLAGS=(-DNATIVE_SHELF_SYSTEM_FONT -std=c++20 -O3 -DNDEBUG -march=znver2 -msse4.1 -mavx2 -fno-strict-aliasing -fno-exceptions -fvisibility=hidden -pthread -I"$ROOT/frontend/include" -I"$ROOT/runtime/include" -I"$ROOT/corehost/include")
 SRC=(
   tools/ps5/native_app_crt.cpp
   tools/ps5/native_app_runtime.cpp
   frontend/src/model.cpp
   frontend/src/render.cpp
+  frontend/src/font.cpp
   frontend/src/ps5_main.cpp
   runtime/src/common/io.cpp
   runtime/src/common/lifecycle.cpp

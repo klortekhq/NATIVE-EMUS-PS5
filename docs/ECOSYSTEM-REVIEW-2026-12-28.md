@@ -89,6 +89,6 @@ documentation update does not close its physical-validation gates. No history re
 
 ## Recovery
 Pre-edit documentation tar snapshots and verified complete-history Git bundles are
-in the NAS Cindy BACKUPS directory, snapshot emus-doc-review-20261228T185616Z.
+in the private NAS backup directory, snapshot emus-doc-review-20261228T185616Z.
 Bundle verification and tar listing succeeded. Restore individual documents for
 review; do not reset a checkout over later work.

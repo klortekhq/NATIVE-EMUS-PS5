@@ -40,3 +40,7 @@ Do not commit:
 - commercial game data.
 
 Public clean-room headers, SDKs and reverse-engineered interfaces may be used according to their own licenses.
+
+## Native text rasterization
+
+stb_truetype, nothings/stb at `21866938dc8288aec83f31bb02e655a0d3847cd7`, is used under its MIT license. The complete header notices and LICENSE are retained in `third_party/stb/`. Console system fonts are read from the owner console at runtime and are never included in the repository or application package.

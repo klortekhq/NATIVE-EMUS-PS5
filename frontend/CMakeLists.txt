@@ -1,5 +1,7 @@
-add_library(native_shelf STATIC src/model.cpp src/render.cpp)
+add_library(native_shelf STATIC src/model.cpp src/render.cpp src/font.cpp)
 target_include_directories(native_shelf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(native_shelf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/include)
+
 target_compile_features(native_shelf PUBLIC cxx_std_20)
 add_library(native_emus::shelf ALIAS native_shelf)
 

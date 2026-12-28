@@ -1,5 +1,6 @@
 #include "shelf/model.hpp"
 #include "shelf/render.hpp"
+#include "shelf/presentation.hpp"
 #include "shelf/graphics.hpp"
 #include <cassert>
 #include <cstdio>
@@ -36,5 +37,13 @@ int main(){
  assert(load_ppm("/nonexistent/cover").pixels.empty());
  Image sample{2,2,{0xffff0000,0xff00ff00,0xff0000ff,0xffffffff}};const char* path="shelf-test-fixture.ppm";
  assert(write_ppm(sample,path));auto check=load_ppm(path);assert(check.pixels==sample.pixels);std::remove(path);
+ ps5rt::InputSnapshot pads{};pads.controllers[2].connected=true;pads.controllers[2].buttons=static_cast<unsigned>(ps5rt::Button::triangle);
+ assert(menu_buttons(pads)==static_cast<unsigned>(ps5rt::Button::triangle));
+ pads.controllers[0].buttons=static_cast<unsigned>(ps5rt::Button::cross);assert(menu_buttons(pads)==static_cast<unsigned>(ps5rt::Button::triangle));
+ pads.controllers[2].buttons=0;pads.controllers[2].left.x=.8f;assert(menu_buttons(pads)&static_cast<unsigned>(ps5rt::Button::right));
+ pads.controllers[2].left.x=.2f;assert(menu_buttons(pads)==0);
+ Presentation motion;motion.advance(3.f,.016f);assert(motion.focus>0&&motion.focus<3);
+ motion.reduced_motion=true;motion.advance(3.f,.016f);assert(motion.focus==3.f);
+ Library empty;auto first=render(empty);empty.command(Command::change_layout);auto second=render(empty);assert(first.pixels!=second.pixels);
  std::puts("Shelf model, guarded dispatch, layout navigation and image tests passed");
 }

@@ -1,5 +1,9 @@
 #include "shelf/model.hpp"
 #include "shelf/render.hpp"
+#include "shelf/presentation.hpp"
+#include <chrono>
+#include <fcntl.h>
+#include <unistd.h>
 #include <ps5rt/app.hpp>
 #include <ps5rt/input.hpp>
 #include <ps5rt/video.hpp>
@@ -22,6 +26,7 @@
 #endif
 extern "C" std::int32_t sceKernelUsleep(std::uint32_t);
 namespace {
+void trace(const char* stage,int value=0){int fd=open("/data/NATIVE-EMUS-PS5/frontend.log",O_WRONLY|O_CREAT|O_APPEND,0644);if(fd<0)return;char line[160];int n=std::snprintf(line,sizeof line,"%s %d\n",stage,value);if(n>0)write(fd,line,std::min<int>(n,sizeof(line)-1));close(fd);}
 std::string read_catalog(const char* path){std::ifstream f(path,std::ios::binary|std::ios::ate);if(!f)return {};auto n=f.tellg();if(n<0||n>32*1024*1024)return {};std::string s(static_cast<std::size_t>(n),'\0');f.seekg(0);if(!f.read(s.data(),n))return {};return s;}
 struct CoverCache {
  struct Item{std::string path;shelf::Image art;};std::list<Item> items;
@@ -58,7 +63,12 @@ int run_linked(const shelf::Game& game,shelf::Profile profile,void*){
 #endif
 }
 int main(int argc,char** argv){
- auto parsed=shelf::parse_catalog(read_catalog(argc>1?argv[1]:"/data/NATIVE-EMUS-PS5/library.tsv"));
+ trace("frontend.start");
+ const char* catalog_path=argc>1?argv[1]:"/data/NATIVE-EMUS-PS5/library.tsv";
+ auto parsed=shelf::parse_catalog(read_catalog(catalog_path));
+ trace("catalog.accepted",int(parsed.games.size()));trace("catalog.rejected",int(parsed.rejected));
+ shelf::Presentation view;view.status=parsed.rejected?"Algunas entradas se han rechazado":"";
+ view.reduced_motion=read_catalog("/data/NATIVE-EMUS-PS5/reduced-motion.txt").starts_with("1");
  auto locale=read_catalog("/data/NATIVE-EMUS-PS5/metadata/language.txt");
  while(!locale.empty()&&(locale.back()=='\n'||locale.back()=='\r'))locale.pop_back();
  if(locale.empty()||locale.size()>24)locale="es";
@@ -66,7 +76,7 @@ int main(int argc,char** argv){
  shelf::Library library(std::move(parsed.games));ps5rt::AppInfo info{};ps5rt::VideoDevice video;
  bool app_open=false,input_open=false;
  auto close_menu=[&](){if(input_open){ps5rt::shutdown_input();input_open=false;}video.close();if(app_open){ps5rt::shutdown_app();app_open=false;}};
- auto open_menu=[&](){if(!ps5rt::initialize_app({"NATIVE-EMUS-PS5","/data/NATIVE-EMUS-PS5",true,false,true},info))return false;app_open=true;if(!video.open()||!ps5rt::initialize_input()){close_menu();return false;}input_open=true;return true;};
+ auto open_menu=[&](){if(!ps5rt::initialize_app({"NATIVE-EMUS-PS5","/data/NATIVE-EMUS-PS5",true,false,true},info))return false;app_open=true;auto vr=video.open();trace("video.open",vr.native_code);if(!vr){close_menu();return false;}auto ir=ps5rt::initialize_input();trace("input.initialize",ir.native_code);if(!ir){view.status="No se pudo iniciar el mando";}else input_open=true;return true;};
 #ifdef NATIVE_SHELF_EMUS_CLIENT
  std::string emus_token;
  std::size_t emus_read_ahead=0;
@@ -100,15 +110,30 @@ int main(int argc,char** argv){
  #endif
  auto evidence=[&](){shelf::Evidence ev{};if(auto*g=library.selected())for(auto& a:adapters)if(a.system==g->system&&a.verified&&a.run&&library.profile()==shelf::Profile::original){ev.runtime_adapter=true;ev.runtime_verified=true;}return ev;};
  bool quit=false,dirty=true;std::uint32_t last=0;int result=0;
+ auto last_time=std::chrono::steady_clock::now();unsigned rendered=0;double render_total=0;unsigned last_count=99;
+ view.focus=float(library.index());float held_seconds=0.f,repeat_seconds=0.f;
  while(!quit){
-  ps5rt::InputSnapshot snapshot{};if(!ps5rt::poll_input(snapshot)){result=4;break;}
-  auto buttons=snapshot.controllers[0].connected?snapshot.controllers[0].buttons:0u;
-  auto edge=buttons&~last;last=buttons;
+  auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-last_time).count();last_time=now;
+  ps5rt::InputSnapshot snapshot{};auto polled=ps5rt::poll_input(snapshot);
+  const unsigned count=ps5rt::connected_controller_count();view.input_known=true;view.controllers=count;
+  if(count!=last_count){trace("input.connected",int(count));trace("input.poll",polled.native_code);last_count=count;dirty=true;}
+  if(!polled)view.status="Mando no disponible - revisa la conexion";
+  auto buttons=shelf::menu_buttons(snapshot);
+  auto edge=buttons&~last;
+  const auto directions=bits(ps5rt::Button::left)|bits(ps5rt::Button::right)|bits(ps5rt::Button::up)|bits(ps5rt::Button::down);
+  if(buttons!=last){held_seconds=0.f;repeat_seconds=0.f;}else{
+   held_seconds+=dt;repeat_seconds+=dt;
+   if(held_seconds>.32f&&repeat_seconds>.12f){edge|=buttons&directions;repeat_seconds=0.f;}
+  }
+  last=buttons;if(edge){trace("input.edge",int(edge));view.last_buttons=edge;view.status="Entrada recibida";dirty=true;}
   if((buttons&bits(ps5rt::Button::options))&&(buttons&bits(ps5rt::Button::touchpad)))quit=true;
-  const auto command=[&](ps5rt::Button button,shelf::Command cmd){if(edge&bits(button)){library.command(cmd);dirty=true;}};
+  const auto command=[&](ps5rt::Button button,shelf::Command cmd){if(edge&bits(button)){library.command(cmd);view.reveal=0.f;dirty=true;}};
   command(ps5rt::Button::left,shelf::Command::left);command(ps5rt::Button::right,shelf::Command::right);
+  if(edge&bits(ps5rt::Button::up)){for(int i=0;i<(library.layout()==shelf::Layout::grid?4:1);i++)library.command(shelf::Command::left);dirty=true;}
+  if(edge&bits(ps5rt::Button::down)){for(int i=0;i<(library.layout()==shelf::Layout::grid?4:1);i++)library.command(shelf::Command::right);dirty=true;}
   command(ps5rt::Button::l1,shelf::Command::previous_system);command(ps5rt::Button::r1,shelf::Command::next_system);
   if(edge&bits(ps5rt::Button::cross)){
+   if(library.games().empty()){auto reload=shelf::parse_catalog(read_catalog(catalog_path));trace("catalog.reload",int(reload.games.size()));library=shelf::Library(std::move(reload.games));view.status=library.games().empty()?"Catalogo no disponible - sincroniza el servidor":"Biblioteca cargada";view.focus=0;dirty=true;}
    const auto* selected=library.selected();auto ev=evidence();
    if(selected&&library.inspecting()&&shelf::classify(*selected,ev)==shelf::Route::ready){
     // Close all host services before the standalone core owns them. Preserve selection on return.
@@ -116,11 +141,24 @@ int main(int argc,char** argv){
     if(!open_menu()){result=6;break;}
     if(session.exit_code!=0)std::fprintf(stderr,"shelf core exit %d\n",session.exit_code);
     last=buttons;library.command(shelf::Command::back);dirty=true;
-   }else{library.command(shelf::Command::inspect);dirty=true;}
+   }else{library.command(shelf::Command::inspect);view.reveal=0.f;dirty=true;}
   }
   command(ps5rt::Button::circle,shelf::Command::back);command(ps5rt::Button::square,shelf::Command::favourite);command(ps5rt::Button::triangle,shelf::Command::change_layout);
   command(ps5rt::Button::options,shelf::Command::change_profile);
-  if(dirty&&!quit){shelf::Image art;if(auto* g=library.selected();g&&!g->cover.empty())art=*covers.get(g->cover);auto frame=shelf::render(library,&art,960,540,evidence(),CoverCache::lookup,&covers);if(!video.present({frame.pixels.data(),frame.width,frame.height,frame.width*4,ps5rt::PixelFormat::xrgb8888,16.f/9.f})){result=5;break;}dirty=false;}
+  const bool moving=view.moving(float(library.index()));
+  view.advance(float(library.index()),dt);
+  if((dirty||moving)&&!quit){
+   const auto begin=std::chrono::steady_clock::now();
+   shelf::Image art;if(auto* g=library.selected();g&&!g->cover.empty())art=*covers.get(g->cover);
+   auto frame=shelf::render(library,&art,960,540,evidence(),CoverCache::lookup,&covers,&view);
+   auto presented=video.present({frame.pixels.data(),frame.width,frame.height,frame.width*4,ps5rt::PixelFormat::xrgb8888,16.f/9.f});
+   if(!presented){trace("video.present.failed",presented.native_code);result=5;break;}
+   if(rendered++==0)trace("frontend.first_frame_submitted");
+   render_total+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count();
+   if(rendered%60==0)trace("frontend.mean_render_present_ms",int(render_total/rendered));
+   dirty=false;
+  }
+  // Delta-time transitions render while moving; idle frames do not spin the renderer.
   (void)sceKernelUsleep(16000);
  }
  close_menu();
