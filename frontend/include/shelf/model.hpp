@@ -7,11 +7,11 @@
 #include <span>
 
 namespace shelf {
-struct Target { std::string_view id, name, core, status; };
+struct Target { std::string_view id, name, core, status, graphics; };
 std::span<const Target> targets() noexcept;
 const Target* target(std::string_view id) noexcept;
-enum class Route { unknown_system, unsupported_format, inspect_container, inspect_descriptor, inspect_identity, source_only, adapter_required, ready };
-struct Game { std::string system, id, title, path, cover; bool favourite{}; };
+enum class Route { unknown_system, unsupported_format, inspect_container, inspect_descriptor, inspect_identity, source_only, metadata_only, adapter_required, ready };
+struct Game { std::string system, id, title, path, cover; bool favourite{}; std::string description, description_locale; };
 enum class Layout : std::uint8_t { bookshelf, grid, coverflow, cinematic, classic, minimal, system_style, modern };
 enum class Profile : std::uint8_t { original, enhanced };
 enum class Command : std::uint8_t { left, right, previous_system, next_system, inspect, back, favourite, change_layout, change_profile };
@@ -21,6 +21,7 @@ std::string_view route_label(Route) noexcept;
 struct ParseReport { std::vector<Game> games; std::size_t rejected{}; bool truncated{}; };
 // TSV fields: system, stable id, title, local path, optional front cover. No content is opened.
 ParseReport parse_catalog(std::string_view text, std::size_t limit=100000);
+void apply_metadata(std::vector<Game>&, std::string_view tsv, std::string_view locale);
 class Library {
 public:
  explicit Library(std::vector<Game> games={});

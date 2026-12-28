@@ -1,5 +1,6 @@
 #include "shelf/model.hpp"
 #include "shelf/render.hpp"
+#include "shelf/graphics.hpp"
 #include <cassert>
 #include <cstdio>
 #include <fstream>
@@ -7,7 +8,13 @@
 using namespace shelf;
 int run(const Game& g,Profile p,void* raw){assert(g.id=="a");assert(p==Profile::enhanced);++*static_cast<int*>(raw);return 0;}
 int main(){
- std::unordered_set<std::string_view> ids;for(auto x:targets())assert(ids.insert(x.id).second);assert(ids.contains("switch2"));assert(ids.size()>=60);
+ std::unordered_set<std::string_view> ids;for(auto x:targets())assert(ids.insert(x.id).second);assert(ids.contains("switch2"));assert(ids.size()>=73);
+ assert(target("teknoparrot")&&target("mame")&&target("triforce"));
+ Game tp{"teknoparrot","tp","profile","/local/a.exe",""};assert(classify(tp,{true,true,true,true,true})==Route::metadata_only);
+ assert(graphics_path(*target("nes"),Profile::original,{true,true,true,false,false,false,false})==GraphicsPath::software_videoout);
+ assert(graphics_path(*target("nes"),Profile::original,{true,true,true,true,true,false,false})==GraphicsPath::software_vulkan_present);
+ assert(graphics_path(*target("ps2"),Profile::original,{true,false,false,true,true,true,false})==GraphicsPath::native_vulkan);
+ assert(graphics_path(*target("ps2"),Profile::enhanced,{true,false,false,true,true,true,false})==GraphicsPath::unavailable);
  const std::string input="# comment\nps2\ta\tAstral\t/my/a.iso\nps1\tb\tEuropa\t/my/b.chd\nsnes\tc\tNebula\t/my/c.sfc\nps2\ta\tDuplicate\t/x.iso\nno\td\tUnknown\t/x.rom\nps2\tx/invalid\tBad\t/x.iso\nps3\td\tPKG\t/my/d.pkg\n";
  auto p=parse_catalog(input);assert(p.games.size()==4&&p.rejected==3&&!p.truncated);assert(parse_catalog(input,1).truncated);
  assert(classify(p.games[0])==Route::adapter_required);assert(classify(p.games[3])==Route::inspect_identity);
@@ -16,6 +23,7 @@ int main(){
  Game xiso{"xbox","x","ISO","/local/x.iso",""};assert(classify(xiso)==Route::inspect_container);
  Game ext{"nes","z","NES","/local/z.CHD",""};assert(classify(ext)==Route::unsupported_format);
  Game gb{"gb","z","GB","/local/z.GB",""};assert(classify(gb)==Route::adapter_required);
+ apply_metadata(p.games,"ps2\ta\ten\tEnglish\nps2\ta\tes\tEspañol\nps2\ta\tja\t日本語\n", "es-MX");assert(p.games[0].description=="Español"&&p.games[0].description_locale=="es");
  Library lib(p.games);assert(lib.selected()->id=="a");lib.command(Command::right);assert(lib.selected()->id=="b");lib.command(Command::right);assert(lib.selected()->id=="c");lib.command(Command::right);assert(lib.selected()->id=="d");lib.command(Command::right);assert(lib.selected()->id=="d");
  lib.filter("neb");assert(lib.visible().size()==1&&lib.selected()->id=="c");lib.command(Command::inspect);assert(lib.inspecting());lib.command(Command::back);assert(!lib.inspecting());lib.command(Command::favourite);lib.set_favourites_only(true);assert(lib.visible().size()==1);lib.command(Command::favourite);assert(!lib.selected());lib.set_favourites_only(false);lib.filter("");lib.select_system("ps2");assert(lib.visible().size()==1&&lib.selected()->id=="a");
  for(int i=0;i<8;i++){auto pic=render(lib);assert(pic.pixels.size()==960u*540u);lib.command(Command::change_layout);}assert(lib.layout()==Layout::bookshelf);

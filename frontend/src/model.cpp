@@ -3,6 +3,7 @@
 #include <array>
 #include <cctype>
 #include <unordered_set>
+#include <unordered_map>
 namespace shelf {
 namespace {
 constexpr Target system_table[] = {
@@ -58,6 +59,12 @@ std::string_view formats(std::string_view s) {
  if(s=="amiga")return "adf hdf";
  if(s=="atarist")return "st stx";
  if(s=="odyssey2")return "bin";
+ // Explicit arcade board/container routing; status gates prevent launch of metadata-only entries.
+ constexpr std::pair<std::string_view,std::string_view> extra[]={
+#include "../generated/arcade_formats.inc"
+ };
+ for(auto& row:extra)if(row.first==s)return row.second;
+ if(s=="model2"||s=="model3")return "zip 7z";
  // Do not guess formats for unsupported or unproven systems.
  return {};
 }
@@ -72,7 +79,8 @@ bool clean(std::string_view x,std::size_t max) {
 std::span<const Target> targets() noexcept { return system_table; }
 const Target* target(std::string_view id) noexcept {for(auto& x:system_table)if(x.id==id)return &x;return nullptr;}
 Route classify(const Game& g,Evidence e) noexcept {
- if(!target(g.system))return Route::unknown_system;
+ const auto* t=target(g.system);if(!t)return Route::unknown_system;
+ if(t->status=="metadata-only")return Route::metadata_only;
  std::string_view ext=extension(g.path);
  char buf[16]{};if(ext.empty()||ext.size()>=sizeof buf)return Route::unsupported_format;
  for(std::size_t i=0;i<ext.size();i++)buf[i]=static_cast<char>(std::tolower(static_cast<unsigned char>(ext[i])));
@@ -80,7 +88,7 @@ Route classify(const Game& g,Evidence e) noexcept {
  if((g.system=="switch"||g.system=="switch2")&&in(ext,"nx nup nsp xci"))return Route::source_only;
  if(!in(ext,formats(g.system)))return Route::unsupported_format;
  if((in(ext,"zip 7z rar")||((g.system=="xbox"||g.system=="xbox360")&&in(ext,"iso chd cci xiso god stfs")))&&!e.container)return Route::inspect_container;
- if(in(ext,"cue gdi ccd m3u mds")&&!e.descriptor)return Route::inspect_descriptor;
+ if((in(ext,"cue gdi ccd m3u mds")||(g.system=="laserdisc"&&ext=="txt"))&&!e.descriptor)return Route::inspect_descriptor;
  if(in(ext,"pkg god stfs")&&!e.identity)return Route::inspect_identity;
  return e.runtime_adapter&&e.runtime_verified?Route::ready:Route::adapter_required;
 }
@@ -88,6 +96,7 @@ std::string_view route_label(Route r) noexcept {
  switch(r){case Route::unknown_system:return "SISTEMA DESCONOCIDO";case Route::unsupported_format:return "FORMATO SIN RUTA";
  case Route::inspect_container:return "REVISAR CONTENEDOR";case Route::inspect_descriptor:return "REVISAR DESCRIPTOR";
  case Route::inspect_identity:return "VERIFICAR JUEGO BASE";case Route::source_only:return "SOLO FUENTES";
+ case Route::metadata_only:return "SOLO METADATOS ARCADE";
  case Route::ready:return "LISTO";default:return "MOTOR PENDIENTE DE VALIDAR";}
 }
 ParseReport parse_catalog(std::string_view text,std::size_t limit) {
@@ -104,6 +113,22 @@ ParseReport parse_catalog(std::string_view text,std::size_t limit) {
   std::string key=std::string(f[0])+":"+std::string(f[1]);if(!ids.insert(key).second){++out.rejected;continue;}
   out.games.push_back({std::string(f[0]),std::string(f[1]),std::string(f[2]),std::string(f[3]),std::string(f[4]),false});
  }return out;
+}
+void apply_metadata(std::vector<Game>& games,std::string_view text,std::string_view locale){
+ std::unordered_map<std::string,std::size_t> index;
+ for(std::size_t i=0;i<games.size();++i)index.emplace(games[i].system+":"+games[i].id,i);
+ std::vector<unsigned> scores(games.size());auto preferred=lower(locale);auto base=preferred.substr(0,preferred.find('-'));
+ while(!text.empty()){
+  auto n=text.find('\n');auto line=text.substr(0,n);if(n==text.npos)text={};else text.remove_prefix(n+1);
+  if(!line.empty()&&line.back()=='\r')line.remove_suffix(1);
+  std::array<std::string_view,4> f{};bool valid=true;
+  for(std::size_t i=0;i<3;i++){auto cut=line.find('\t');if(cut==line.npos){valid=false;break;}f[i]=line.substr(0,cut);line.remove_prefix(cut+1);}
+  if(!valid)continue;f[3]=line;
+  if(!valid_id(f[0])||!valid_id(f[1])||!clean(f[2],24)||!clean(f[3],12000))continue;
+  auto it=index.find(std::string(f[0])+":"+std::string(f[1]));if(it==index.end())continue;
+  auto lang=lower(f[2]);unsigned score=lang==preferred?4:lang==base?3:lang=="en"?2:1;
+  auto& g=games[it->second];if(score>scores[it->second]||(score==scores[it->second]&&lang<g.description_locale)){g.description=std::string(f[3]);g.description_locale=lang;scores[it->second]=score;}
+ }
 }
 Library::Library(std::vector<Game> games):games_(std::move(games)) {
  systems_.push_back("");for(auto& t:targets())if(std::any_of(games_.begin(),games_.end(),[&](const auto& g){return g.system==t.id;}))systems_.emplace_back(t.id);rebuild();

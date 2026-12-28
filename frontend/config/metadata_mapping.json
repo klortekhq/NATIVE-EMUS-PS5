@@ -1,0 +1,272 @@
+{
+  "3do": {
+    "screenscraper": 29,
+    "wikidata_platform": "3DO Interactive Multiplayer",
+    "libretro": "The 3DO Company - 3DO"
+  },
+  "3ds": {
+    "screenscraper": 17,
+    "wikidata_platform": "Nintendo 3DS",
+    "libretro": "Nintendo - Nintendo 3DS"
+  },
+  "amiga": {
+    "screenscraper": 64,
+    "wikidata_platform": "Amiga",
+    "libretro": "Commodore - Amiga"
+  },
+  "atari2600": {
+    "screenscraper": 26,
+    "wikidata_platform": "Atari 2600",
+    "libretro": "Atari - 2600"
+  },
+  "atari5200": {
+    "screenscraper": 40,
+    "wikidata_platform": "Atari 5200",
+    "libretro": "Atari - 5200"
+  },
+  "atari7800": {
+    "screenscraper": 41,
+    "wikidata_platform": "Atari 7800",
+    "libretro": "Atari - 7800"
+  },
+  "atarijaguar": {
+    "screenscraper": 27,
+    "wikidata_platform": "Atari Jaguar",
+    "libretro": "Atari - Jaguar"
+  },
+  "atarilynx": {
+    "screenscraper": 28,
+    "wikidata_platform": "Atari Lynx",
+    "libretro": "Atari - Lynx"
+  },
+  "atarist": {
+    "screenscraper": 42,
+    "wikidata_platform": "Atari ST"
+  },
+  "atomiswave": {
+    "screenscraper": 53
+  },
+  "c64": {
+    "screenscraper": 66,
+    "wikidata_platform": "Commodore 64",
+    "libretro": "Commodore - 64"
+  },
+  "colecovision": {
+    "screenscraper": 48,
+    "wikidata_platform": "ColecoVision",
+    "libretro": "Coleco - ColecoVision"
+  },
+  "dos": {
+    "screenscraper": 135,
+    "wikidata_platform": "MS-DOS"
+  },
+  "dreamcast": {
+    "screenscraper": 23,
+    "wikidata_platform": "Dreamcast",
+    "libretro": "Sega - Dreamcast"
+  },
+  "gamecube": {
+    "screenscraper": 13,
+    "wikidata_platform": "GameCube",
+    "libretro": "Nintendo - GameCube"
+  },
+  "gamegear": {
+    "screenscraper": 21,
+    "wikidata_platform": "Game Gear",
+    "libretro": "Sega - Game Gear"
+  },
+  "gb": {
+    "screenscraper": 9,
+    "wikidata_platform": "Game Boy",
+    "libretro": "Nintendo - Game Boy"
+  },
+  "gba": {
+    "screenscraper": 12,
+    "wikidata_platform": "Game Boy Advance",
+    "libretro": "Nintendo - Game Boy Advance"
+  },
+  "gbc": {
+    "screenscraper": 10,
+    "wikidata_platform": "Game Boy Color",
+    "libretro": "Nintendo - Game Boy Color"
+  },
+  "intellivision": {
+    "screenscraper": 115,
+    "wikidata_platform": "Intellivision",
+    "libretro": "Mattel - Intellivision"
+  },
+  "laserdisc": {
+    "screenscraper": 49
+  },
+  "mame": {
+    "screenscraper": 75,
+    "wikidata_platform": "arcade game",
+    "libretro": "MAME"
+  },
+  "mastersystem": {
+    "screenscraper": 2,
+    "wikidata_platform": "Master System",
+    "libretro": "Sega - Master System - Mark III"
+  },
+  "megadrive": {
+    "screenscraper": 1,
+    "wikidata_platform": "Mega Drive",
+    "libretro": "Sega - Mega Drive - Genesis"
+  },
+  "model3": {
+    "screenscraper": 55
+  },
+  "msx": {
+    "screenscraper": 113,
+    "wikidata_platform": "MSX"
+  },
+  "n64": {
+    "screenscraper": 14,
+    "wikidata_platform": "Nintendo 64",
+    "libretro": "Nintendo - Nintendo 64"
+  },
+  "naomi": {
+    "screenscraper": 56
+  },
+  "nds": {
+    "screenscraper": 15,
+    "wikidata_platform": "Nintendo DS",
+    "libretro": "Nintendo - Nintendo DS"
+  },
+  "neogeo": {
+    "screenscraper": 142,
+    "wikidata_platform": "Neo Geo"
+  },
+  "neogeocd": {
+    "screenscraper": 70,
+    "wikidata_platform": "Neo Geo CD",
+    "libretro": "SNK - Neo Geo CD"
+  },
+  "nes": {
+    "screenscraper": 3,
+    "wikidata_platform": "Nintendo Entertainment System",
+    "libretro": "Nintendo - Nintendo Entertainment System"
+  },
+  "ngp": {
+    "screenscraper": 25,
+    "wikidata_platform": "Neo Geo Pocket",
+    "libretro": "SNK - Neo Geo Pocket"
+  },
+  "odyssey2": {
+    "screenscraper": 104,
+    "wikidata_platform": "Magnavox Odyssey²"
+  },
+  "pcengine": {
+    "screenscraper": 31,
+    "wikidata_platform": "TurboGrafx-16",
+    "libretro": "NEC - PC Engine - TurboGrafx 16"
+  },
+  "pcenginecd": {
+    "screenscraper": 114,
+    "libretro": "NEC - PC Engine CD - TurboGrafx-CD"
+  },
+  "pcfx": {
+    "screenscraper": 72,
+    "wikidata_platform": "PC-FX"
+  },
+  "ps1": {
+    "screenscraper": 57,
+    "wikidata_platform": "PlayStation",
+    "libretro": "Sony - PlayStation"
+  },
+  "ps2": {
+    "screenscraper": 58,
+    "wikidata_platform": "PlayStation 2",
+    "libretro": "Sony - PlayStation 2"
+  },
+  "ps3": {
+    "screenscraper": 59,
+    "wikidata_platform": "PlayStation 3"
+  },
+  "psp": {
+    "screenscraper": 61,
+    "wikidata_platform": "PlayStation Portable",
+    "libretro": "Sony - PlayStation Portable"
+  },
+  "saturn": {
+    "screenscraper": 22,
+    "wikidata_platform": "Sega Saturn",
+    "libretro": "Sega - Saturn"
+  },
+  "sega32x": {
+    "screenscraper": 19,
+    "wikidata_platform": "Sega 32X",
+    "libretro": "Sega - 32X"
+  },
+  "segacd": {
+    "screenscraper": 20,
+    "wikidata_platform": "Sega CD",
+    "libretro": "Sega - Mega-CD - Sega CD"
+  },
+  "sg1000": {
+    "screenscraper": 109,
+    "wikidata_platform": "SG-1000",
+    "libretro": "Sega - SG-1000"
+  },
+  "snes": {
+    "screenscraper": 4,
+    "wikidata_platform": "Super Nintendo Entertainment System",
+    "wikidata": [
+      "Q183259"
+    ],
+    "libretro": "Nintendo - Super Nintendo Entertainment System"
+  },
+  "supergrafx": {
+    "screenscraper": 105
+  },
+  "switch": {
+    "screenscraper": 225,
+    "wikidata_platform": "Nintendo Switch"
+  },
+  "switch2": {
+    "wikidata_platform": "Nintendo Switch 2"
+  },
+  "teknoparrot": {
+    "screenscraper": 269
+  },
+  "virtualboy": {
+    "screenscraper": 11,
+    "wikidata_platform": "Virtual Boy",
+    "libretro": "Nintendo - Virtual Boy"
+  },
+  "vita": {
+    "screenscraper": 62,
+    "wikidata_platform": "PlayStation Vita",
+    "libretro": "Sony - PlayStation Vita"
+  },
+  "wii": {
+    "screenscraper": 16,
+    "wikidata_platform": "Wii",
+    "libretro": "Nintendo - Wii"
+  },
+  "wiiu": {
+    "screenscraper": 18,
+    "wikidata_platform": "Wii U",
+    "libretro": "Nintendo - Wii U"
+  },
+  "wonderswan": {
+    "screenscraper": 45,
+    "wikidata_platform": "WonderSwan",
+    "libretro": "Bandai - WonderSwan"
+  },
+  "xbox": {
+    "screenscraper": 32,
+    "wikidata_platform": "Xbox",
+    "libretro": "Microsoft - Xbox"
+  },
+  "xbox360": {
+    "screenscraper": 33,
+    "wikidata_platform": "Xbox 360",
+    "libretro": "Microsoft - Xbox 360"
+  },
+  "zxspectrum": {
+    "screenscraper": 76,
+    "wikidata_platform": "ZX Spectrum",
+    "libretro": "Sinclair - ZX Spectrum"
+  }
+}

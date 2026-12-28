@@ -31,7 +31,7 @@ void box(Image& im,const Game& g,int x,int y,int w,int h,bool selected,const Ima
 }
 }
 Image load_ppm(std::string_view path){std::ifstream f(std::string(path),std::ios::binary);if(!f)return {};std::string magic;unsigned w=0,h=0,max=0;f>>magic>>w>>h>>max;if(magic!="P6"||!w||!h||w>2048||h>2048||max!=255)return {};char ws{};f.get(ws);if(!std::isspace(static_cast<unsigned char>(ws)))return {};Image im{w,h,std::vector<U>(static_cast<std::size_t>(w)*h)};for(auto& p:im.pixels){unsigned char b[3];if(!f.read(reinterpret_cast<char*>(b),3))return {};p=rgb(b[0],b[1],b[2]);}return im;}
-Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned h,Evidence evidence){
+Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned h,Evidence evidence,CoverLookup lookup,void* state){
  if(w<480||h<270||w>1920||h>1080)return {};
  Image im{w,h,std::vector<U>(static_cast<std::size_t>(w)*h)};
  for(unsigned y=0;y<h;y++){auto c=rgb(27-(y*8/h),31-(y*9/h),25-(y*6/h));std::fill_n(im.pixels.begin()+static_cast<std::size_t>(y)*w,w,c);}
@@ -43,7 +43,14 @@ Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned 
  text(im,m,h/6,2*unit,g?g->title:"IMPORTA TU BIBLIOTECA",ink,w*2/3-m);
  if(g){auto* t=target(g->system);text(im,m,h/4,unit,t?t->core:"",muted,w*2/3-m);text(im,m,h/4+16*unit,unit,route_label(classify(*g,evidence)),gold,w*2/3-m);}
  text(im,m,h/3+8*unit,unit,mode,ink,w*2/3-m);
- if(lib.inspecting()&&g){int bw=w/4,bh=h/2;box(im,*g,w-bw-m-14,h/8,bw,bh,true,selected_cover);text(im,m,h*7/10,2*unit,"CIRCULO VOLVER",ink,w-2*m);text(im,m,h*8/10,unit,classify(*g,evidence)==Route::ready?"X  JUGAR":"MOTOR NATIVO NO VALIDADO",muted,w-2*m);return im;}
+ if(lib.inspecting()&&g){
+  // The compact built-in font only supports Latin glyphs. Preserve UTF-8 data
+  // verbatim; do not pretend unsupported scripts are rendered.
+  bool latin=std::all_of(g->description.begin(),g->description.end(),[](unsigned char c){return c<128;});
+  if(!g->description.empty()&&latin){const auto cols=static_cast<std::size_t>((w*2/3-m)/(6*unit));std::string_view remain=g->description;
+   for(int row=0;row<8&&!remain.empty();row++){auto take=std::min(cols,remain.size());if(take<remain.size()){auto space=remain.substr(0,take).find_last_of(' ');if(space!=std::string_view::npos&&space>0)take=space;}text(im,m,h*39/100+row*12*unit,unit,remain.substr(0,take),muted,w*2/3-m);remain.remove_prefix(take);while(!remain.empty()&&remain.front()==' ')remain.remove_prefix(1);}
+  }else if(!g->description.empty())text(im,m,h*39/100,unit,"TEXTO UTF-8 GUARDADO - FUENTE PENDIENTE",muted,w*2/3-m);
+  int bw=w/4,bh=h/2;box(im,*g,w-bw-m-14,h/8,bw,bh,true,selected_cover);text(im,m,h*7/10,2*unit,"CIRCULO VOLVER",ink,w-2*m);text(im,m,h*8/10,unit,classify(*g,evidence)==Route::ready?"X  JUGAR":"MOTOR NATIVO NO VALIDADO",muted,w-2*m);return im;}
  if(g)box(im,*g,w*3/4,h/12,w/7,h/3,true,selected_cover);
  const int shelf_y=h*49/100,base=h*88/100;rect(im,m/2,shelf_y-10,w-m,h*40/100,rgb(22,24,19));rect(im,m/2,base,w-m,h/60,rgb(158,116,76));rect(im,m/2,base+h/60,w-m,h/35,rgb(84,58,35));
  const auto indices=lib.visible();const auto games=lib.games();
@@ -54,7 +61,7 @@ Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned 
   std::size_t start=lib.index()>static_cast<std::size_t>(slots/2)?lib.index()-slots/2:0;
   if(indices.size()>static_cast<std::size_t>(slots))start=std::min(start,indices.size()-slots);else start=0;
   int columns=lib.layout()==Layout::grid?slots*2:slots;
-  for(int i=0;i<columns&&start+static_cast<std::size_t>(i)<indices.size();i++){auto index=start+i;bool sel=index==lib.index();int x=m+(i%slots)*step,y=base-bh-(sel?8:0);int height=bh;if(lib.layout()==Layout::grid){height=bh/2;y=base-bh+(i/slots)*(bh/2);}if(lib.layout()==Layout::coverflow&&!sel){height=height*9/10;y=base-height;}box(im,games[indices[index]],x,y,bw,height,sel,sel?selected_cover:nullptr);}
+  for(int i=0;i<columns&&start+static_cast<std::size_t>(i)<indices.size();i++){auto index=start+i;bool sel=index==lib.index();int x=m+(i%slots)*step,y=base-bh-(sel?8:0);int height=bh;if(lib.layout()==Layout::grid){height=bh/2;y=base-bh+(i/slots)*(bh/2);}if(lib.layout()==Layout::coverflow&&!sel){height=height*9/10;y=base-height;}const auto& entry=games[indices[index]];const Image* cover=sel?selected_cover:(lookup&&!entry.cover.empty()?lookup(entry.cover,state):nullptr);box(im,entry,x,y,bw,height,sel,cover);}
  }
  text(im,m,h*94/100,unit,"FLECHAS NAVEGAR   X EXAMINAR   L1 R1 SISTEMA   TRIANGULO VISTA",muted,w-2*m);return im;
 }
