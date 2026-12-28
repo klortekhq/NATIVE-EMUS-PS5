@@ -1,4 +1,5 @@
 import json,sys,tempfile,unittest,subprocess,shutil,struct,os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).parents[2]
@@ -49,6 +50,16 @@ class IntegrationTests(unittest.TestCase):
    self.assertEqual(parse_profile(p)['name'],'Original fixture')
    p.write_bytes(b' '*(1024*1024+1))
    with self.assertRaises(ValueError):parse_profile(p)
+ def test_profile_invalid_xml_and_entity_only(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'q.xml'
+   # Exercise ENTITY independently of DOCTYPE so either branch must reject.
+   for encoding in ('utf-8','utf-16','utf-16-be','utf-32'):
+    p.write_bytes('<!ENTITY e "value"><Profile/>'.encode(encoding))
+    with self.subTest(encoding=encoding),self.assertRaises(ValueError):parse_profile(p)
+   for invalid in (b'',b'<Profile>',b'<Profile><GameName></Profile>'):
+    p.write_bytes(invalid)
+    with self.subTest(invalid=invalid),self.assertRaises(ET.ParseError):parse_profile(p)
  def test_raw_image_guards(self):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d);(r/'sce_sys').mkdir();(r/'sce_sys'/'param.json').write_text('{"titleId":"BREW12345"}')

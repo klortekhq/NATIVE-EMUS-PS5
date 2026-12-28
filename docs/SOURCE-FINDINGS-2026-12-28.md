@@ -81,7 +81,89 @@ Targeted Python integration suite: six discovered, five PASS and one ELF-tools S
 on NAS. git diff --check passes. No broader test rerun is implied.
 Source snapshots and pre-edit bundle are outside the repository in the NAS backup;
 private console logs remain in the existing local recovery directory.
-Unreviewed PS5SX2 implementation details, RT64 backend specifics, tasarren scheduling
-diffs and further recompilation runtimes still need source-level investigation.
+The focused PS5SX2, RT64 and tasarren findings below extend this review. Their
+complete backends, other scheduling changes and further runtimes remain outside
+this focused source audit.
 This is a focused review and importer correction, not completion of the full survey
 or physical compatibility programme.
+
+
+## PS5SX2: roots, loader and settings review
+Revision [6c3a620f](https://github.com/Swordpdf/PS5SX2/tree/6c3a620f1b09f579990c219f815067faf5b7cd41/ps5/frontend).
+Files: fe_roots.h, fe_vk.cpp and fe_settings.cpp. GPL-3.0-or-later headers
+confirmed in roots and Vulkan loader; no reuse approval or code import.
+A single root resolver feeds consumers; explicit roots replace default/USB roots,
+missing configured folders are reported and cache identity follows requested
+configuration rather than only mounts currently present. This supports stable
+library identity across temporary mount loss. The server's existing catalog ETag
+must still cover content; a roots signature is not a replacement.
+Vulkan function loading distinguishes global/instance/device stages and optional
+WSI with explicit missing-symbol errors. Future QA should retain those separate
+failure categories. Settings use temporary files and rename; this is atomic
+replacement, not evidence of power-loss durability. The reviewed implementation
+does not establish an fsync guarantee. Neither renderer nor saves were changed.
+
+## RT64: asynchronous shader work and presentation
+Pinned [d9817c68](https://github.com/rt64/rt64/tree/d9817c68ffd7328cd0af383af124971489366e18/src).
+Files: render/rt64_raster_shader_cache.{cpp,h}, hle/rt64_present_queue.h,
+hle/rt64_shared_queue_resources.h and LICENSE (MIT, RT64 Contributors).
+The raster cache deduplicates submissions by description hash, queues compilation
+under a mutex, and uses an ubershader while optimized variants compile at idle
+priority. Publication into the GPU-shader map has its own lock.
+Crucially, waitForAll clears queued descriptions before waiting for active workers:
+it is not a promise to compile every submitted shader. It polls the active count.
+Do not copy that method as a generic drain contract. A native adapter needs
+separate cancel-pending, drain-active and shutdown operations with bounded waits.
+The present queue declares four slots, independent cursors/conditions and explicit
+semaphores; shared configuration changes are marked for later validation.
+Application: test queue saturation, resource lifetime and reconfiguration separately
+from presentation. No local GPU scheduler currently justifies copying this code,
+and no PS5 performance improvement is inferred from this source review.
+
+## tasarren: verified CPU-to-driver handoff
+Reviewed [6774e7ab68622bbbd938a6407657eca50f6fb7ea](https://github.com/tasarren/Lichii/commit/6774e7ab68622bbbd938a6407657eca50f6fb7ea)
+and its shader_jobs.cpp/.h; both explicitly GPL-3.0-or-later.
+The diff changes RunOrWait during the CPU stage to wait for that stage boundary,
+release the per-job wait lock, reacquire the scheduler lock, then inspect state.
+If the job is DriverQueued, the caller claims and executes its driver stage
+instead of waiting behind the driver pool. RunCpu publishes that boundary under
+the job mutex and notifies waiters; cancellation and shutdown remain separate paths.
+Application: a future scheduler must recheck state after waking and claim a stage
+once under the scheduler lock, with tests for cancellation/shutdown at the boundary.
+This finding supports phase-aware waits; it does not justify generic work stealing,
+copying GPL code into incompatible modules, or any of the older unmeasured speed
+figures. No local scheduling or renderer change was made.
+
+## Arcade regression traceability
+Implementation and initial cases:
+[bbc3d3f](https://github.com/klortekhq/NATIVE-EMUS-PS5/commit/bbc3d3f36d71fbffc84bc60465979df9c9243216).
+In frontend/tests/test_integration.py:
+- test_profile_encoded_declarations_and_size: a 1 MiB + 1 input is rejected;
+  valid UTF-16 metadata is accepted; DTD with ENTITY in UTF-8/16/16-BE/32 is rejected.
+- test_profile_nonexecution: executable metadata stays excluded and ASCII DTD is rejected.
+- test_profile_invalid_xml_and_entity_only: added here to independently exercise
+  ENTITY rejection in those encodings, plus empty/truncated/mismatched XML.
+These are importer cases. The skipped test_two_isolated_cores requires ELF host
+tools and says nothing about importer validation. Only the three importer test
+methods were rerun for the added cases; no physical-console result is implied.
+
+## Recovered physical procedure and exact missing capability
+The successful run's actual host command was recovered from the bounded history
+window 2026-12-28 18:29–18:36 UTC. It verified a temporary QA image over FTP,
+replaced only NEQA00001.exfat, waited for scanner registration, checked ShellUI
+and the QA title in the current log, then invoked transport_runner once.
+It contains no reservation/lock and no local ShadowMount HTTP invocation.
+It does not establish a reusable exclusive ownership guarantee.
+
+Current host session discovery found no competing PS5 task; the two unrelated
+open tasks were confirmed finished. No global console reservation was thereby
+proved. The recovered adapter only supports verify/stage/launch/collect. The
+ShadowMount API is console-loopback-only; no existing host-to-local-API transport
+was recovered. No rescan, port change, new remote helper, image replacement or
+launch was performed to compensate for these missing capabilities.
+
+Original current/rotated logs and installed image link are now preserved on NAS
+via authorized SSH, with all destination SHA-256 values checked. A private
+preservation-receipt.json records each file. SMB-copy failure did not provide
+that preservation; the later SSH copy did. Physical five-core/streaming QA and
+human visual/audio/input/sustained review remain explicitly open.
