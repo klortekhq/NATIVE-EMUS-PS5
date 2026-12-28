@@ -38,6 +38,17 @@ class IntegrationTests(unittest.TestCase):
    r=parse_profile(p);self.assertEqual(r['target'],'ringedge');self.assertEqual(r['state'],'metadata-only');self.assertNotIn('evil.exe',json.dumps(r))
    p.write_text('<!DOCTYPE x [<!ENTITY e "evil">]><x>&e;</x>')
    with self.assertRaises(ValueError):parse_profile(p)
+ def test_profile_encoded_declarations_and_size(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'q.xml'
+   xml='<!DOCTYPE x [<!ENTITY e "expanded">]><Profile><GameName>&e;</GameName></Profile>'
+   for encoding in ('utf-8','utf-16','utf-16-be','utf-32'):
+    p.write_bytes(xml.encode(encoding))
+    with self.subTest(encoding=encoding),self.assertRaises(ValueError):parse_profile(p)
+   p.write_bytes('<Profile><GameName>Original fixture</GameName></Profile>'.encode('utf-16'))
+   self.assertEqual(parse_profile(p)['name'],'Original fixture')
+   p.write_bytes(b' '*(1024*1024+1))
+   with self.assertRaises(ValueError):parse_profile(p)
  def test_raw_image_guards(self):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d);(r/'sce_sys').mkdir();(r/'sce_sys'/'param.json').write_text('{"titleId":"BREW12345"}')

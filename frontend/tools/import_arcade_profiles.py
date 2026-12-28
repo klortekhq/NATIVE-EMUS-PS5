@@ -11,8 +11,11 @@ BOARDS={
 FIELDS={'gamename','name','title','system','platform','board','gameprofile','description','genre','releaseyear','developer','publisher','inputtype','controltype','controller'}
 def norm(s):return ' '.join(s.casefold().split())
 def parse_profile(path):
- raw=path.read_bytes()
- if len(raw)>1024*1024 or re.search(br'<!\s*(DOCTYPE|ENTITY)',raw,re.I):raise ValueError('unsafe XML')
+ # Bound allocation before XML parsing, including large user-supplied files.
+ with path.open('rb') as stream:raw=stream.read(1024*1024+1)
+ # Expat accepts UTF-16 as well as UTF-8. Normalize NUL padding for the
+ # declaration guard so alternate encodings cannot hide a DTD/entity.
+ if len(raw)>1024*1024 or re.search(br'<!\s*(DOCTYPE|ENTITY)',raw.replace(b'\x00',b''),re.I):raise ValueError('unsafe XML')
  root=ET.fromstring(raw);f={}
  for elem in root.iter():
   key=elem.tag.rsplit('}',1)[-1].casefold()
