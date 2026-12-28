@@ -43,3 +43,29 @@ views. The native font module cross-compiles with the public SDK. Physical input
 visual quality and frame pacing are pending the candidate build's console run.
 The prior production image showed its first interface on the owner console, but
 that observation applies only to that prior image, not this redesign.
+
+## Console candidate — 2026-12-28
+
+Source `7da5647a76f93434f82a1ec64488e2d33e966010` was cross-linked with
+the public SDK and installed as production title **NEPS00001**, version
+**01.002.000**. This incremental interface candidate links NES and the emus://
+backend; it is not the previous six-core package and does not certify those cores.
+
+- Packaged image SHA-256: `e1ecdf0d1eed88d20e4f0413870029d779cb6f71fb475c666cfaf41eb9c51727`.
+- SELF SHA-256: `cca28d7c48fe18fc8eaab6a924082dfd3bf2890bcf768461683668e0601579b7`.
+- Console image round-trip digest matched. Every file-backed ELF load segment read
+  from the active mount matched the candidate. The existing FTP path exposes ELF
+  bytes for the executable, so its whole-file digest differs from the SELF.
+- The isolated update preserved the prior production image and copied title
+  metadata. The natural scanner remounted the image but retained old metadata;
+  only this title's metadata was refreshed from the verified application package.
+- Launch receipt: 2026-12-28 20:38:22 UTC. Runtime recorded 760 catalog entries,
+  zero rejected entries, input initialization success, one connected controller,
+  and first frame submitted. No crash marker appeared in the initial observation.
+
+These logs do **not** establish visible output, button response, sustained frame
+pacing, or successful game execution. A fresh owner observation of the redesigned
+shelf, selection and view change is pending. The prior photograph only establishes
+visible output for the older production image. No cover art was supplied by this
+server catalog; the candidate uses original fallback case art. All launch validation
+gates remain in place.
