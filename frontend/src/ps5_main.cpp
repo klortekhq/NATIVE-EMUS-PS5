@@ -4,18 +4,42 @@
 #include <ps5rt/input.hpp>
 #include <ps5rt/video.hpp>
 #include <fstream>
+#include <cstdio>
 #include <string>
 #include <utility>
+#ifdef NATIVE_SHELF_LINKED_CORE
+#include <corehost/linked_core.hpp>
+#include <corehost/ps5_runner.hpp>
+#endif
 extern "C" std::int32_t sceKernelUsleep(std::uint32_t);
 namespace {
 std::string read_catalog(const char* path){std::ifstream f(path,std::ios::binary|std::ios::ate);if(!f)return {};auto n=f.tellg();if(n<0||n>32*1024*1024)return {};std::string s(static_cast<std::size_t>(n),'\0');f.seekg(0);if(!f.read(s.data(),n))return {};return s;}
 std::uint32_t bits(ps5rt::Button b){return static_cast<std::uint32_t>(b);}
+#ifdef NATIVE_SHELF_LINKED_CORE
+int run_linked(const shelf::Game& game,shelf::Profile profile,void*){
+ // Only the explicit original profile can be honored by this adapter today.
+ if(profile!=shelf::Profile::original)return 64;
+ const corehost::Ps5RunnerConfig config{"NATIVE-EMUS-PS5",game.system.c_str(),nullptr,
+  "/data/NATIVE-EMUS-PS5",game.path.c_str(),game.id.c_str()};
+ return corehost::run_linked_core_ps5(config,corehost::linked_core_api());
+}
+#endif
 }
 int main(int argc,char** argv){
  auto parsed=shelf::parse_catalog(read_catalog(argc>1?argv[1]:"/data/NATIVE-EMUS-PS5/library.tsv"));
- shelf::Library library(std::move(parsed.games));ps5rt::AppInfo info{};
- if(!ps5rt::initialize_app({"NATIVE-EMUS-PS5","/data/NATIVE-EMUS-PS5",true,false,true},info))return 1;
- ps5rt::VideoDevice video;if(!video.open()){ps5rt::shutdown_app();return 2;}if(!ps5rt::initialize_input()){video.close();ps5rt::shutdown_app();return 3;}
+ shelf::Library library(std::move(parsed.games));ps5rt::AppInfo info{};ps5rt::VideoDevice video;
+ bool app_open=false,input_open=false;
+ auto close_menu=[&](){if(input_open){ps5rt::shutdown_input();input_open=false;}video.close();if(app_open){ps5rt::shutdown_app();app_open=false;}};
+ auto open_menu=[&](){if(!ps5rt::initialize_app({"NATIVE-EMUS-PS5","/data/NATIVE-EMUS-PS5",true,false,true},info))return false;app_open=true;if(!video.open()||!ps5rt::initialize_input()){close_menu();return false;}input_open=true;return true;};
+ if(!open_menu())return 1;
+ shelf::Launcher launcher;
+ #ifdef NATIVE_SHELF_LINKED_CORE
+ const shelf::Adapter linked{NATIVE_SHELF_LINKED_CORE_SYSTEM,NATIVE_SHELF_LINKED_CORE_VALIDATED,run_linked,nullptr};
+ const std::span<const shelf::Adapter> adapters(&linked,1);
+ #else
+ const std::span<const shelf::Adapter> adapters;
+ #endif
+ auto evidence=[&](){shelf::Evidence ev{};if(auto*g=library.selected())for(auto& a:adapters)if(a.system==g->system&&a.verified&&a.run&&library.profile()==shelf::Profile::original){ev.runtime_adapter=true;ev.runtime_verified=true;}return ev;};
  bool quit=false,dirty=true;std::uint32_t last=0;int result=0;
  while(!quit){
   ps5rt::InputSnapshot snapshot{};if(!ps5rt::poll_input(snapshot)){result=4;break;}
@@ -25,11 +49,20 @@ int main(int argc,char** argv){
   const auto command=[&](ps5rt::Button button,shelf::Command cmd){if(edge&bits(button)){library.command(cmd);dirty=true;}};
   command(ps5rt::Button::left,shelf::Command::left);command(ps5rt::Button::right,shelf::Command::right);
   command(ps5rt::Button::l1,shelf::Command::previous_system);command(ps5rt::Button::r1,shelf::Command::next_system);
-  command(ps5rt::Button::cross,shelf::Command::inspect);command(ps5rt::Button::circle,shelf::Command::back);
-  command(ps5rt::Button::square,shelf::Command::favourite);command(ps5rt::Button::triangle,shelf::Command::change_layout);
+  if(edge&bits(ps5rt::Button::cross)){
+   const auto* selected=library.selected();auto ev=evidence();
+   if(selected&&library.inspecting()&&shelf::classify(*selected,ev)==shelf::Route::ready){
+    // Close all host services before the standalone core owns them. Preserve selection on return.
+    auto game=*selected;close_menu();auto session=launcher.launch(game,library.profile(),ev,adapters);
+    if(!open_menu()){result=6;break;}
+    if(session.exit_code!=0)std::fprintf(stderr,"shelf core exit %d\n",session.exit_code);
+    last=buttons;library.command(shelf::Command::back);dirty=true;
+   }else{library.command(shelf::Command::inspect);dirty=true;}
+  }
+  command(ps5rt::Button::circle,shelf::Command::back);command(ps5rt::Button::square,shelf::Command::favourite);command(ps5rt::Button::triangle,shelf::Command::change_layout);
   command(ps5rt::Button::options,shelf::Command::change_profile);
-  if(dirty&&!quit){shelf::Image art;if(auto* g=library.selected();g&&!g->cover.empty())art=shelf::load_ppm(g->cover);auto frame=shelf::render(library,&art);if(!video.present({frame.pixels.data(),frame.width,frame.height,frame.width*4,ps5rt::PixelFormat::xrgb8888,16.f/9.f})){result=5;break;}dirty=false;}
+  if(dirty&&!quit){shelf::Image art;if(auto* g=library.selected();g&&!g->cover.empty())art=shelf::load_ppm(g->cover);auto frame=shelf::render(library,&art,960,540,evidence());if(!video.present({frame.pixels.data(),frame.width,frame.height,frame.width*4,ps5rt::PixelFormat::xrgb8888,16.f/9.f})){result=5;break;}dirty=false;}
   (void)sceKernelUsleep(16000);
  }
- ps5rt::shutdown_input();video.close();ps5rt::shutdown_app();return result;
+ close_menu();return result;
 }

@@ -9,6 +9,9 @@ struct Ps5RunnerConfig {
   const char* system_key{};
   const char* default_content{};
   const char* data_root{"/data/NATIVE-EMUS-PS5"};
+  // Optional explicit shelf selection. Both must be supplied together.
+  const char* content_path{};
+  const char* save_identity{};
 };
 
 // Runs one statically linked emulator core as a standalone PS5 application.
@@ -19,3 +22,4 @@ int run_linked_core_ps5(
     lr::StaticApi api) noexcept;
 
 } // namespace corehost
+

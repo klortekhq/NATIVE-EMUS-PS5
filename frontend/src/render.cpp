@@ -31,7 +31,7 @@ void box(Image& im,const Game& g,int x,int y,int w,int h,bool selected,const Ima
 }
 }
 Image load_ppm(std::string_view path){std::ifstream f(std::string(path),std::ios::binary);if(!f)return {};std::string magic;unsigned w=0,h=0,max=0;f>>magic>>w>>h>>max;if(magic!="P6"||!w||!h||w>2048||h>2048||max!=255)return {};char ws{};f.get(ws);if(!std::isspace(static_cast<unsigned char>(ws)))return {};Image im{w,h,std::vector<U>(static_cast<std::size_t>(w)*h)};for(auto& p:im.pixels){unsigned char b[3];if(!f.read(reinterpret_cast<char*>(b),3))return {};p=rgb(b[0],b[1],b[2]);}return im;}
-Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned h){
+Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned h,Evidence evidence){
  if(w<480||h<270||w>1920||h>1080)return {};
  Image im{w,h,std::vector<U>(static_cast<std::size_t>(w)*h)};
  for(unsigned y=0;y<h;y++){auto c=rgb(27-(y*8/h),31-(y*9/h),25-(y*6/h));std::fill_n(im.pixels.begin()+static_cast<std::size_t>(y)*w,w,c);}
@@ -41,9 +41,9 @@ Image render(const Library& lib,const Image* selected_cover,unsigned w,unsigned 
  text(im,m,h/9,unit,system,muted,w-2*m);
  const auto* g=lib.selected();const auto mode=lib.profile()==Profile::original?"ORIGINAL":"ENHANCED";
  text(im,m,h/6,2*unit,g?g->title:"IMPORTA TU BIBLIOTECA",ink,w*2/3-m);
- if(g){auto* t=target(g->system);text(im,m,h/4,unit,t?t->core:"",muted,w*2/3-m);text(im,m,h/4+16*unit,unit,route_label(classify(*g)),gold,w*2/3-m);}
+ if(g){auto* t=target(g->system);text(im,m,h/4,unit,t?t->core:"",muted,w*2/3-m);text(im,m,h/4+16*unit,unit,route_label(classify(*g,evidence)),gold,w*2/3-m);}
  text(im,m,h/3+8*unit,unit,mode,ink,w*2/3-m);
- if(lib.inspecting()&&g){int bw=w/4,bh=h/2;box(im,*g,w-bw-m-14,h/8,bw,bh,true,selected_cover);text(im,m,h*7/10,2*unit,"CIRCULO VOLVER",ink,w-2*m);text(im,m,h*8/10,unit,"MOTOR NATIVO NO VALIDADO",muted,w-2*m);return im;}
+ if(lib.inspecting()&&g){int bw=w/4,bh=h/2;box(im,*g,w-bw-m-14,h/8,bw,bh,true,selected_cover);text(im,m,h*7/10,2*unit,"CIRCULO VOLVER",ink,w-2*m);text(im,m,h*8/10,unit,classify(*g,evidence)==Route::ready?"X  JUGAR":"MOTOR NATIVO NO VALIDADO",muted,w-2*m);return im;}
  if(g)box(im,*g,w*3/4,h/12,w/7,h/3,true,selected_cover);
  const int shelf_y=h*49/100,base=h*88/100;rect(im,m/2,shelf_y-10,w-m,h*40/100,rgb(22,24,19));rect(im,m/2,base,w-m,h/60,rgb(158,116,76));rect(im,m/2,base+h/60,w-m,h/35,rgb(84,58,35));
  const auto indices=lib.visible();const auto games=lib.games();

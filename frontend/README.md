@@ -4,8 +4,8 @@ One console-first frontend, native engines underneath. The application is indepe
 ## What exists
 * Portable C++20 shelf state, explicit platform/extension decision gate, single-session dispatcher with separately registered verified native adapters, stable IDs, filtering and favourites.
 * 60 repository targets plus Switch 2 as a research candidate (not a compatibility claim). Regenerate the registry from `systems/targets.json` using `tools/generate_targets.py`.
-* Native-oriented software rasterizer and PS5 VideoOut/DualSense entry point using the existing `ps5rt` APIs. PPM is the current bounded local cover format for the native renderer; only the selected case loads art. No game execution from the menu until adapters are wired and validated.
-* Original TV-scale, controller/keyboard navigable browser preview: 8 layouts, cases rotate/open, original/enhanced profile preference, no network/upload, local TSV/JSON import and session-local artwork.
+* Native-oriented software rasterizer and PS5 VideoOut/DualSense entry point using the existing `ps5rt` APIs. PPM is the current bounded local cover format for the native renderer; only the selected case loads art. An opt-in linked corehost adapter now supports one explicitly configured native archive. By default execution remains disabled until physical validation is supplied; menu services are released before core execution, then reopened on return.
+* Original TV-scale, controller/keyboard navigable browser preview: 8 layouts, cases rotate/open, distinctive CD/DVD/carton/cartridge silhouettes, per-game Original/Enhanced preference and favourites persisted when localStorage is available, no network/upload, local TSV/JSON import and session-local artwork.
 * Read-only inventory scanner; catalog paths are candidates, not a game count or verified identity. Never fuses updates, alters originals, or fetches BIOS/keys/ROMs. Formats requiring verification are explicitly gated. User data is not part of this public repository.
 
 ## Run locally
@@ -25,11 +25,11 @@ ctest --test-dir build-shelf -R native-shelf --output-on-failure
 ./build-shelf/frontend/native-shelf-preview shelf.ppm library.tsv
 python3 -m unittest discover -s frontend/tests -p 'test_*.py'
 ```
-`NATIVE_SHELF_PS5=ON` is an opt-in native target for an appropriate public SDK toolchain; it uses the existing runtime, consumes local `/data/NATIVE-EMUS-PS5/library.tsv`, and does not execute content. Host syntax/renderer tests are not cross-build or firmware verification.
+`NATIVE_SHELF_PS5=ON` is an opt-in native target for an appropriate public SDK toolchain; it uses the existing runtime, consumes local `/data/NATIVE-EMUS-PS5/library.tsv`, and does not execute content by default. To link one genuine static core, configure `NATIVE_SHELF_LINKED_CORE_ARCHIVE` and `NATIVE_SHELF_LINKED_CORE_SYSTEM` (plus its actual dependent libraries). Keep `NATIVE_SHELF_LINKED_CORE_VALIDATED=OFF` until console evidence exists. Original mode only is supported by this adapter; Enhanced is never falsely applied. Explicit selected local content replaces boot.txt discovery only for the integrated path; a stable game identity is used for its saves. Existing legacy savedata paths remain unchanged; migration still needs verified mapping. Host syntax/renderer tests are not cross-build or firmware verification.
 
 ## Next native gate
-1. Establish one owned application title and lifecycle; close menu input/video cleanly before invoking a core and restore the shelf when the core returns.
-2. Connect existing corehost static engines through an explicit per-engine symbol-isolated adapter; GL/Vulkan and memory ownership remain engine-specific. The existing separately linked ports must not be blindly linked due to duplicate `retro_*` symbols. Register only physically validated adapters in the ready state.
+1. Package an owned application title and validate the implemented menu-to-core lifecycle on physical hardware.
+2. Extend the opt-in single-corehost adapter to multiple symbol-isolated static engines; GL/Vulkan and memory ownership remain engine-specific. Existing separately linked ports must not be blindly linked due to duplicate `retro_*` symbols. Register only physically validated adapters in the ready state.
 3. Use a single logical catalogue and profile service, engine-scoped savedata/BIOS/configuration and per-content stable identity, not cross-emulator save-state interchange. Preserve user paths and prior installations. Expose actual per-engine capabilities for resolution, frame pacing, shaders, audio and input.
 4. Use async cover decode/thumbnail caching, native GPU-rendered textured cases, full Unicode typography, and actual manuals/artwork only when legally supplied. Native CPU preview is deliberately simpler than CSS prototype; avoid copied proprietary UI.
 5. On Fat 12.02, validate package/boot, content subtype, save/load, input, audio, exit/re-entry, sustained performance and profile. NX/NUP sources remain blocked until native binaries and verified runtime available. Do not mix ABI-incompatible RetroArch cores.

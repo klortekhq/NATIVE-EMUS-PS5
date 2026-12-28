@@ -17,3 +17,20 @@ if(NATIVE_SHELF_PS5)
   add_executable(native-emu-shelf src/ps5_main.cpp)
   target_link_libraries(native-emu-shelf PRIVATE native_emus::shelf ps5rt::ps5rt ps5rt::common)
 endif()
+
+# One actual corehost integration path. An archive is not itself runtime evidence.
+# Multiple libretro archives need a symbol-isolation step before this can grow.
+set(NATIVE_SHELF_LINKED_CORE_ARCHIVE "" CACHE FILEPATH "Optional native libretro archive to link")
+set(NATIVE_SHELF_LINKED_CORE_SYSTEM "" CACHE STRING "Canonical target ID of the linked archive")
+set(NATIVE_SHELF_LINKED_CORE_LIBRARIES "" CACHE STRING "Additional native static link libraries")
+option(NATIVE_SHELF_LINKED_CORE_VALIDATED "Enable launch only after physical console validation" OFF)
+if(NATIVE_SHELF_PS5 AND NATIVE_SHELF_LINKED_CORE_ARCHIVE)
+  if(NOT EXISTS "${NATIVE_SHELF_LINKED_CORE_ARCHIVE}" OR NOT NATIVE_SHELF_LINKED_CORE_SYSTEM MATCHES "^[a-z0-9_]+$")
+    message(FATAL_ERROR "Linked core archive and canonical system ID required")
+  endif()
+  target_compile_definitions(native-emu-shelf PRIVATE NATIVE_SHELF_LINKED_CORE
+    NATIVE_SHELF_LINKED_CORE_SYSTEM="${NATIVE_SHELF_LINKED_CORE_SYSTEM}"
+    NATIVE_SHELF_LINKED_CORE_VALIDATED=$<BOOL:${NATIVE_SHELF_LINKED_CORE_VALIDATED}>)
+  target_link_libraries(native-emu-shelf PRIVATE native_emus::corehost
+    "${NATIVE_SHELF_LINKED_CORE_ARCHIVE}" ${NATIVE_SHELF_LINKED_CORE_LIBRARIES})
+endif()
