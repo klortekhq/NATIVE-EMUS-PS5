@@ -33,6 +33,49 @@ bool safe_identity(std::string_view value) noexcept {
   return true;
 }
 
+bool safe_emus_uri(std::string_view uri) noexcept {
+  constexpr std::string_view kPrefix = "emus://";
+  if (!uri.starts_with(kPrefix) || uri.size() > 4096)
+    return false;
+  const auto rest = uri.substr(kPrefix.size());
+  const auto slash = rest.find('/');
+  if (slash == std::string_view::npos || slash == 0 || slash + 1 >= rest.size())
+    return false;
+  const auto authority = rest.substr(0, slash);
+  for (const unsigned char c : authority) {
+    if (c <= 32 || c == 127 || c == '\\' || c == '?' || c == '#')
+      return false;
+  }
+  const auto resource = rest.substr(slash + 1);
+  const auto meta_slash = resource.find('/');
+  const auto id = resource.substr(0, meta_slash);
+  if (id.size() != 64)
+    return false;
+  for (const char ch : id) {
+    const bool hex = (ch >= '0' && ch <= '9') ||
+                     (ch >= 'a' && ch <= 'f') ||
+                     (ch >= 'A' && ch <= 'F');
+    if (!hex) return false;
+  }
+  if (meta_slash != std::string_view::npos) {
+    auto rel = resource.substr(meta_slash + 1);
+    if (rel.empty()) return false;
+    while (!rel.empty()) {
+      const auto next = rel.find('/');
+      const auto piece = rel.substr(0, next);
+      if (piece.empty() || piece == "." || piece == "..")
+        return false;
+      for (const unsigned char c : piece) {
+        if (c < 32 || c == 127 || c == '\\' || c == '?' || c == '#')
+          return false;
+      }
+      if (next == std::string_view::npos) break;
+      rel.remove_prefix(next + 1);
+    }
+  }
+  return true;
+}
+
 bool safe_local_content(std::string_view path) noexcept {
   if (path.size() > 4096 ||
       !(path.starts_with("/data/") || path.starts_with("/mnt/usb0/") ||
@@ -164,8 +207,9 @@ int run_linked_core_ps5(
   const bool explicit_content = config.content_path != nullptr;
   if (explicit_content != (config.save_identity != nullptr) ||
       (explicit_content && (!safe_identity(config.save_identity) ||
-       !safe_identity(config.system_key) || !safe_local_content(config.content_path) ||
-       !file_exists(config.content_path))))
+       !safe_identity(config.system_key) ||
+       !(safe_emus_uri(config.content_path) ||
+         (safe_local_content(config.content_path) && file_exists(config.content_path))))))
     return 2;
 
   const std::string base = config.data_root;

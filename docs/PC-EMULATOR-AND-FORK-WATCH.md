@@ -138,3 +138,22 @@ Static recompilation complements dynamic and interpreted cores by converting gue
 | **Archive & I/O streaming** | CHD / RVZ / WUA / CSO compression + `libsmb2` / `libnfs` / `emus://` | `PCSX2`, `Dolphin`, `Cemu`, `rom-converto`, `PSSwanStation` | Read-only random-access tests on host before PS5 launch |
 
 See also [`NATIVE-PS5-EMULATOR-SURVEY.md`](NATIVE-PS5-EMULATOR-SURVEY.md), [`BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md`](BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md), and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).
+
+
+## 5. Self-Hosted ROM Servers & PS5 Network Streaming Watch
+
+Companion server reference table maintained alongside `SERVER-EMUS-PS5/docs/SERVER-REFERENCES.md`:
+
+| Project | License | Role | Relevance |
+|---|---|---|---|
+| [rommapp/romm](https://github.com/rommapp/romm) | `AGPL-3.0` | Self-hosted ROM manager (REST/OpenAPI, saves, web player) | Catalog, cover & save-sync API patterns |
+| [s0liton/RommPS](https://github.com/s0liton/RommPS) | `GPL-3.0` | PS5 RomM client with bidirectional save sync & emulator profiles | Save-sync conflict handling & multi-system shelf UX |
+| [JMBeresford/retrom](https://github.com/JMBeresford/retrom) | `GPL-3.0` | Centralized multi-client game library server | Single catalog authority across devices |
+| [retronas/retronas](https://github.com/retronas/retronas) | `MIT` | Retro NAS storage appliance (SMB/NFS/`ps3netsrv`/UDPBD) | Canonical folder aliases & read-only ROM roots |
+| [xakep666/ps3netsrv-go](https://github.com/xakep666/ps3netsrv-go) | `MIT` | Go `ps3netsrv` rewrite with read-only default & `libchdr` | Static Go binary & CHD hunk streaming |
+| [a1ex4/ownfoil](https://github.com/a1ex4/ownfoil) | `AGPL-3.0` | Library shop server with auth & LAN discovery | UDP LAN discovery inspiration |
+| [sweenyxsky-oss/PS5-Network-Mounting](https://github.com/sweenyxsky-oss/PS5-Network-Mounting) | Unlicensed | In-process PS5 NFS/SMB via `--wrap` | Confirms in-process hooks beat kernel mounts |
+| [XXD3V3L0P3RXX/BlackwireSMB](https://github.com/XXD3V3L0P3RXX/BlackwireSMB) | `GPL-3.0` | PS5 SMB backup streaming via sparse placeholders | Future large-disc sparse streaming study |
+| [Marice/ps5-smbd](https://github.com/Marice/ps5-smbd) | `GPL-3.0` | PS5 SMB2/3 server payload | Console file management companion |
+| [NathanNeurotic/PS2-Servers](https://github.com/NathanNeurotic/PS2-Servers) | `AFL-3.0` | Multi-protocol PS2 server suite | Transport benchmark baseline |
+| [rtissera/libchdr](https://github.com/rtissera/libchdr) | `BSD-3-Clause` | Standalone CHDv1-v5 reader | Future hunk-level CHD streaming candidate |

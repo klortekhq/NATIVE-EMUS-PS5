@@ -3,6 +3,10 @@
 #include <ps5rt/app.hpp>
 #include <ps5rt/input.hpp>
 #include <ps5rt/video.hpp>
+#ifdef NATIVE_SHELF_EMUS_CLIENT
+#include <ps5rt/emu_server.hpp>
+#include <cstdlib>
+#endif
 #include <fstream>
 #include <cstdio>
 #include <string>
@@ -63,7 +67,26 @@ int main(int argc,char** argv){
  bool app_open=false,input_open=false;
  auto close_menu=[&](){if(input_open){ps5rt::shutdown_input();input_open=false;}video.close();if(app_open){ps5rt::shutdown_app();app_open=false;}};
  auto open_menu=[&](){if(!ps5rt::initialize_app({"NATIVE-EMUS-PS5","/data/NATIVE-EMUS-PS5",true,false,true},info))return false;app_open=true;if(!video.open()||!ps5rt::initialize_input()){close_menu();return false;}input_open=true;return true;};
- if(!open_menu())return 1;
+#ifdef NATIVE_SHELF_EMUS_CLIENT
+ std::string emus_token;
+ std::size_t emus_read_ahead=0;
+ {
+  std::ifstream cfg("/data/NATIVE-EMUS-PS5/emu-server.conf");
+  std::string line;
+  while(std::getline(cfg,line)){
+   while(!line.empty()&&(line.back()=='\r'||line.back()=='\n'))line.pop_back();
+   if(line.starts_with("token="))emus_token=line.substr(6);
+   else if(line.starts_with("read_ahead_bytes="))emus_read_ahead=static_cast<std::size_t>(std::strtoull(line.c_str()+17,nullptr,10));
+  }
+ }
+ (void)ps5rt::initialize_emu_server_backend({emus_token,"NATIVE-EMUS-PS5/1",emus_read_ahead,0});
+#endif
+ if(!open_menu()){
+#ifdef NATIVE_SHELF_EMUS_CLIENT
+  ps5rt::shutdown_emu_server_backend();
+#endif
+  return 1;
+ }
  shelf::Launcher launcher;CoverCache covers;
  #ifdef NATIVE_SHELF_MULTI_CORE
  std::vector<shelf::Adapter> linked;
@@ -100,5 +123,9 @@ int main(int argc,char** argv){
   if(dirty&&!quit){shelf::Image art;if(auto* g=library.selected();g&&!g->cover.empty())art=*covers.get(g->cover);auto frame=shelf::render(library,&art,960,540,evidence(),CoverCache::lookup,&covers);if(!video.present({frame.pixels.data(),frame.width,frame.height,frame.width*4,ps5rt::PixelFormat::xrgb8888,16.f/9.f})){result=5;break;}dirty=false;}
   (void)sceKernelUsleep(16000);
  }
- close_menu();return result;
+ close_menu();
+#ifdef NATIVE_SHELF_EMUS_CLIENT
+ ps5rt::shutdown_emu_server_backend();
+#endif
+ return result;
 }

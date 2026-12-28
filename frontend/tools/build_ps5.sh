@@ -33,6 +33,12 @@ SRC=(
 )
 LINK=()
 EXTRA_OBJECTS=()
+EMUS_LIBS=()
+if [[ "${SHELF_LINK_EMUS:-0}" == 1 ]]; then
+  FLAGS+=(-DNATIVE_SHELF_EMUS_CLIENT=1)
+  SRC+=(runtime/src/ps5/io_emu_server.cpp)
+  EMUS_LIBS=(-lSceHttp -lSceSsl)
+fi
 if [[ "${SHELF_LINK_MULTI:-0}" == 1 ]]; then
   # Reuse prebuilt core directories when provided (e.g. shared between prod/QA
   # builds of the same commit), otherwise build from pinned upstream sources.
@@ -99,6 +105,7 @@ PIE="$OUT/shelf_pie.elf"
   -Wl,-T,"$PIE_LINKER" \
   -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" -Wl,--exclude-libs,ALL \
   -lkernel -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService \
+  "${EMUS_LIBS[@]}" \
   -lSceLibcInternal -lSceNet \
   -lc++ -lc++abi -lunwind -lc "${LM_FLAG[@]}"
 [[ -s "$PIE" ]]

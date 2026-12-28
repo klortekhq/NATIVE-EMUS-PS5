@@ -121,3 +121,11 @@ These are especially useful for hardening AudioOut, DualSense, VFS, packaging an
 - Workflow **37160191512** completed the exact pinned RADV build/link and uploaded artifact **11287755203** with PIE + native `eboot.elf` + `eboot.bin`; physical-console boot/rendering remains unverified.
 
 See `systems/ps1/README.md` for the weighted percentage.
+
+
+## Remote streaming integration (`emus://` + `SERVER-EMUS-PS5`)
+
+- `corehost::StaticCore::load_path()` now reads memory-loaded ROMs through `ps5rt::open_random_access()`, transparently supporting local paths, `file://`, `usb://`, `smb://`, and `emus://` (validated with a mock `emus://` backend in `corehost-static`).
+- `corehost::run_linked_core_ps5()` accepts validated `emus://<authority>/<64-hex-id>[/<safe-relative-path>]` URIs without requiring a local file check.
+- `frontend/tools/build_ps5.sh` adds opt-in `SHELF_LINK_EMUS=1` (`io_emu_server.cpp` + `-lSceHttp -lSceSsl`), and `frontend/src/ps5_main.cpp` initializes `ps5rt::initialize_emu_server_backend()` from optional `/data/NATIVE-EMUS-PS5/emu-server.conf`.
+- `frontend/tools/sync_server_catalog.py` pulls and strictly validates `GET /api/v1/shelf/library.tsv` from `SERVER-EMUS-PS5` (tested against an ephemeral HTTP server in `frontend/tests/test_sync_server_catalog.py`).
