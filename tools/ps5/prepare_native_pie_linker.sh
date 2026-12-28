@@ -11,10 +11,18 @@ SCRIPT="$OUT/ps5-pie-sdk.ld"
 
 mkdir -p "$OUT"
 
+LOCAL_LD="${PS5_PIE_LD_SOURCE:-}"
+if [[ -z "$LOCAL_LD" && -n "${NATIVE_BOILERPLATE_DIR:-}" ]]; then
+  LOCAL_LD="$NATIVE_BOILERPLATE_DIR/tooling/native/ps5-pie.ld"
+fi
 if [[ ! -s "$SOURCE" ]] || ! echo "$SHA256  $SOURCE" | sha256sum -c - >/dev/null 2>&1; then
   tmp="$SOURCE.tmp"
   rm -f "$tmp"
-  curl --fail --location --retry 3 --retry-all-errors "$URL" -o "$tmp"
+  if [[ -n "$LOCAL_LD" && -f "$LOCAL_LD" ]]; then
+    cp "$LOCAL_LD" "$tmp"
+  else
+    curl --fail --location --retry 3 --retry-all-errors "$URL" -o "$tmp"
+  fi
   echo "$SHA256  $tmp" | sha256sum -c - >&2
   mv "$tmp" "$SOURCE"
 fi

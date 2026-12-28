@@ -252,10 +252,11 @@ fi
 
 # Architecture gate: final app may not silently lose the native recompiler.
 if command -v nm >/dev/null 2>&1; then
-  nm "$ENGINE" | grep -q '[[:space:]]lightrec_execute$' || {
+  NM_OUT="$(nm "$ENGINE" 2>/dev/null)"
+  grep -q '[[:space:]]lightrec_execute$' <<<"$NM_OUT" || {
     echo "Lightrec execute symbol missing from final engine" >&2; exit 8;
   }
-  nm "$ENGINE" | grep -q '[[:space:]]_jit_set_code$' || {
+  grep -q '[[:space:]]_jit_set_code$' <<<"$NM_OUT" || {
     echo "GNU Lightning emitter missing from final engine" >&2; exit 8;
   }
 fi

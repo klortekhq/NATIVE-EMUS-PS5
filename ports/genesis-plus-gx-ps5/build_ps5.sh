@@ -39,6 +39,7 @@ mv "$SRC/Genesis-Plus-GX-$PIN" "$CORE"
 
 CORE_LIB="$OUT/libgenesis_plus_gx_libretro.a"
 make -C "$CORE" -f Makefile.libretro \
+  -j"${JOBS:-$(nproc)}" \
   platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR" \
@@ -101,6 +102,10 @@ for src in "${HOST_SOURCES[@]}"; do
   HOST_OBJECTS+=("$obj")
 done
 
+LM_FLAG=()
+if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
+  LM_FLAG=(-lm)
+fi
 build_variant() {
   local key="$1"
   local source="$2"
@@ -115,7 +120,7 @@ build_variant() {
     "${HOST_OBJECTS[@]}" "$main_obj" "$CORE_LIB" "${LRC_OBJECTS[@]}" \
     -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" \
     -Wl,--exclude-libs,ALL \
-    -pthread -lm \
+    -pthread "${LM_FLAG[@]}" \
     -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
   [[ -s "$pie" ]] || { echo "missing output: $pie" >&2; exit 5; }
   echo "built $pie"

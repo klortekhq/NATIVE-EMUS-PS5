@@ -83,6 +83,10 @@ for src in "${HOST_SOURCES[@]}"; do
    -c "$src" -o "$obj"
  HOST_OBJECTS+=("$obj")
 done
+LM_FLAG=()
+if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
+  LM_FLAG=(-lm)
+fi
 PIE="$OUT/artifacts/snes9x_pie.elf"
 "$CXX" -o "$PIE" "${HOST_OBJECTS[@]}" "$CORE_LIB" "${LRC_OBJECTS[@]}" \
  -Wl,-z,max-page-size=0x4000 \
@@ -91,7 +95,7 @@ PIE="$OUT/artifacts/snes9x_pie.elf"
  -Wl,-T,"$PIE_LINKER" \
  -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" \
  -Wl,--exclude-libs,ALL \
- -pthread -lm -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
+ -pthread "${LM_FLAG[@]}" -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
 [[ -s "$PIE" ]] || exit 5
 if [[ -n "${PS5_NATIVE_TOOL:-}" ]]; then
  "$PS5_NATIVE_TOOL" link "$PIE" "$OUT/artifacts/app_ps5.elf"

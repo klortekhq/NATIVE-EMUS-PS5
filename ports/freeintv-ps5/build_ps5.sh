@@ -43,7 +43,7 @@ CORE_LIB="$OUT/freeintv_libretro.a"
 make -C "$CORE" platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR" \
-  -j"${JOBS:-2}"
+  -j"${JOBS:-$(nproc)}"
 
 [[ -s "$CORE_LIB" ]] || { echo "FreeIntv static archive was not produced" >&2; exit 3; }
 
@@ -75,8 +75,9 @@ for src in "${SUPPORT_SOURCES[@]}"; do
 done
 
 if command -v nm >/dev/null 2>&1; then
+  NM_OUT="$(nm "$CORE_LIB" 2>/dev/null)"
   for sym in retro_init retro_deinit retro_get_system_info retro_get_system_av_info retro_load_game retro_run retro_unload_game; do
-    nm "$CORE_LIB" 2>/dev/null | grep -q "[[:space:]]$sym$" || {
+    grep -q "[[:space:]]$sym$" <<<"$NM_OUT" || {
       echo "required core symbol missing: $sym" >&2
       exit 4
     }
@@ -111,11 +112,15 @@ for src in "${SOURCES[@]}"; do
   OBJECTS+=("$obj")
 done
 
+LM_FLAG=()
+if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
+  LM_FLAG=(-lm)
+fi
 PIE="$OUT/artifacts/freeintv_pie.elf"
 "$CXX" -o "$PIE" "${OBJECTS[@]}" "$CORE_LIB" "${SUPPORT_OBJECTS[@]}" \
   -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" \
   -Wl,--exclude-libs,ALL \
-  -pthread -lm \
+  -pthread "${LM_FLAG[@]}" \
   -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
 
 [[ -s "$PIE" ]] || { echo "native PS5 PIE missing" >&2; exit 5; }

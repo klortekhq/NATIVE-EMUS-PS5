@@ -83,8 +83,9 @@ CORE_LIB="$(find "$BUILD" -type f -name 'libmgba.a' -print -quit)"
 cp "$CORE_LIB" "$ARTIFACTS/libmgba_gba_ps5.a"
 
 if command -v nm >/dev/null 2>&1; then
+  NM_OUT="$(nm "$ARTIFACTS/libmgba_gba_ps5.a" 2>/dev/null)"
   for sym in mCoreFindVF mCoreConfigInit mCoreInitConfig; do
-    nm "$ARTIFACTS/libmgba_gba_ps5.a" 2>/dev/null | grep -q "[[:space:]]$sym$" || {
+    grep -q "[[:space:]]$sym$" <<<"$NM_OUT" || {
       echo "required mGBA core symbol missing: $sym" >&2
       exit 5
     }

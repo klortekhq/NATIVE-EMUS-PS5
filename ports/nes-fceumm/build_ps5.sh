@@ -41,6 +41,7 @@ mv "$SRC/libretro-fceumm-$PIN" "$CORE"
 
 CORE_LIB="$OUT/libfceumm_libretro.a"
 make -C "$CORE" -f Makefile.libretro \
+  -j"${JOBS:-$(nproc)}" \
   platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR" \
@@ -80,8 +81,9 @@ for src in "${LRC_SOURCES[@]}"; do
 done
 
 if command -v nm >/dev/null 2>&1; then
+  NM_OUT="$(nm "$CORE_LIB" 2>/dev/null)"
   for sym in retro_init retro_deinit retro_load_game retro_run retro_unload_game; do
-    nm "$CORE_LIB" 2>/dev/null | grep -q "[[:space:]]$sym$" || {
+    grep -q "[[:space:]]$sym$" <<<"$NM_OUT" || {
       echo "required core symbol missing: $sym" >&2
       exit 4
     }
@@ -119,11 +121,15 @@ for src in "${SOURCES[@]}"; do
   OBJECTS+=("$obj")
 done
 
+LM_FLAG=()
+if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
+  LM_FLAG=(-lm)
+fi
 PIE="$OUT/artifacts/nes_fceumm_pie.elf"
 "$CXX" -o "$PIE" "${OBJECTS[@]}" "$CORE_LIB" "${LRC_OBJECTS[@]}" \
   -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" \
   -Wl,--exclude-libs,ALL \
-  -pthread -lm \
+  -pthread "${LM_FLAG[@]}" \
   -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
 
 [[ -s "$PIE" ]] || { echo "native PIE ELF missing" >&2; exit 5; }
