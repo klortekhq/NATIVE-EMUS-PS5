@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-28",
+  "method": "GitHub plugin: get_repo + list_commits(default_branch, per_page=1)",
+  "scope": "Metadata verification only; per-file licensing and source review remain separate gates",
+  "references": [
+    {
+      "repository": "teknogods/OpenParrot",
+      "url": "https://github.com/teknogods/OpenParrot",
+      "revision": "fc8ba632e1f67c5c340ff88f30efca743e8d38f5",
+      "branch": "master",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "teknogods/TeknoParrotUI",
+      "url": "https://github.com/teknogods/TeknoParrotUI",
+      "revision": null,
+      "branch": null,
+      "api_license": null,
+      "status": "UNAVAILABLE_404_OR_NO_ACCESS"
+    },
+    {
+      "repository": "djyt/lindbergh-loader",
+      "url": "https://github.com/djyt/lindbergh-loader",
+      "revision": null,
+      "branch": null,
+      "api_license": null,
+      "status": "UNAVAILABLE_404_OR_NO_ACCESS"
+    },
+    {
+      "repository": "trzy/Supermodel",
+      "url": "https://github.com/trzy/Supermodel",
+      "revision": "8fe8406f45ea825eed3b04e1a65e185c28b069e6",
+      "branch": "master",
+      "api_license": "unresolved",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "jpd002/Play-",
+      "url": "https://github.com/jpd002/Play-",
+      "revision": "fcca0c4ad8dc6cbc4f182194a067247a9c564f7c",
+      "branch": "master",
+      "api_license": "NOASSERTION",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "Nazky/plume-ps5",
+      "url": "https://github.com/Nazky/plume-ps5",
+      "revision": "c78514ff05194d52b4726e994be258642c575ecd",
+      "branch": "prospero",
+      "api_license": "MIT",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "N64Recomp/N64Recomp",
+      "url": "https://github.com/N64Recomp/N64Recomp",
+      "revision": "598ce2080004a5672d604dceadbda436045307b7",
+      "branch": "main",
+      "api_license": "MIT",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "rt64/rt64",
+      "url": "https://github.com/rt64/rt64",
+      "revision": "d9817c68ffd7328cd0af383af124971489366e18",
+      "branch": "main",
+      "api_license": "MIT",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "Zelda64Recomp/Zelda64Recomp",
+      "url": "https://github.com/Zelda64Recomp/Zelda64Recomp",
+      "revision": "b65c482ed672258eb684ab94a4e8c8aa662615ee",
+      "branch": "dev",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "hedge-dev/XenonRecomp",
+      "url": "https://github.com/hedge-dev/XenonRecomp",
+      "revision": "ddd128bcca99fe8bfbb99bea583c972351fa6ace",
+      "branch": "main",
+      "api_license": "MIT",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "rexglue/rexglue-sdk",
+      "url": "https://github.com/rexglue/rexglue-sdk",
+      "revision": "62ca06cdb403dcd7c3b87407d8295d6ec90d5e60",
+      "branch": "main",
+      "api_license": "NOASSERTION",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "Swordpdf/PS5SX2",
+      "url": "https://github.com/Swordpdf/PS5SX2",
+      "revision": "6c3a620f1b09f579990c219f815067faf5b7cd41",
+      "branch": "main",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "BlackBearReloaded/ps5-native-app-boilerplate",
+      "url": "https://github.com/BlackBearReloaded/ps5-native-app-boilerplate",
+      "revision": null,
+      "branch": null,
+      "api_license": null,
+      "status": "UNAVAILABLE_404_OR_NO_ACCESS"
+    },
+    {
+      "repository": "ps5-payload-dev/sdk",
+      "url": "https://github.com/ps5-payload-dev/sdk",
+      "revision": "ca939c8d983adfce23df9d58d803695452424e3b",
+      "branch": "master",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "mpereiraesaa/ps5-vulkan",
+      "url": "https://github.com/mpereiraesaa/ps5-vulkan",
+      "revision": "e6d3c3f82f3c8a574e28c174b15b287f9c0ecc6d",
+      "branch": "main",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    },
+    {
+      "repository": "tasarren/Lichii",
+      "url": "https://github.com/tasarren/Lichii",
+      "revision": "19a44d7b791efd3d53b3d0eef7ac44f29abcdbd0",
+      "branch": "next",
+      "api_license": "GPL-3.0",
+      "status": "METADATA_VERIFIED"
+    }
+  ]
+}

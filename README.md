@@ -1,5 +1,8 @@
 <h1 align="center">NATIVE-EMUS-PS5</h1>
 
+Reviewed operational guide: [installation and use](docs/OPERATIONS.md).
+Reference revisions, license boundaries and outstanding gates: [2026-12-28 review](docs/ECOSYSTEM-REVIEW-2026-12-28.md).
+
 <p align="center">
   <strong>Native PlayStation 5 Multi-Emulator Ecosystem · Shared <code>ps5rt</code> + <code>corehost</code> Runtime · Symbol-Isolated Static Multi-Core Shelf · BIOS-Free / Open-HLE First</strong><br>
   <a href="README.es.md">Leer en español (es-ES)</a> ·
@@ -33,7 +36,7 @@ isolated console QA harness.
   defined libretro symbol via `frontend/tools/isolate_core.py` so multiple
   static engines link cleanly inside a single native PS5 executable without
   `retro_*` collisions.
-- **Full-console coverage (73 frontend targets):** covers classic 8/16-bit
+- **Target catalogue (73 frontend targets; not compatibility coverage):** lists classic 8/16-bit
   consoles, handhelds, 3D systems, microcomputers, PC, and arcade boards in a
   unified catalog ([`systems/`](systems/README.md),
   [`docs/COMPLETE-SYSTEM-MATRIX.md`](docs/COMPLETE-SYSTEM-MATRIX.md)).
@@ -53,8 +56,8 @@ isolated console QA harness.
 
 | Track | Current state | Details |
 |---|---|---|
-| **Host runtime, corehost & frontend** | Verified | `23/23` CTest host tests and `9/9` Python integration tests passing |
-| **Unified 6-core / 10-system native shelf** | `SMOKE_PASS` on PS5 (`NEQA00001`) | `FCEUmm` (NES), `Snes9x` (SNES), `Gambatte` (GB, GBC), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision), and `O2EM` (Odyssey2 / Videopac) statically linked with native PS5 `_start` CRT, `dyn_syms_defined=0`, FSELF (`0x1D3D154F`, `integrity: valid`), verified 64 KiB `.exfat`, and clean PS5 hardware smoke run (`14/14` executed tests `PASS`, incl. 180 NES frames; `2` explicit `SKIP`s; sustained gameplay & remaining 5-core hardware tests pending) |
+| **Host runtime, corehost & frontend** | Historical CTest; partial NAS rerun | `23/23` CTest host tests historically; latest NAS Python run: 10 passed, 1 skipped (11 discovered) |
+| **Unified 6-core / 10-system native shelf** | NES smoke only on PS5 (`NEQA00001`) | `FCEUmm` (NES), `Snes9x` (SNES), `Gambatte` (GB, GBC), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision), and `O2EM` (Odyssey2 / Videopac) statically linked with native PS5 `_start` CRT, `dyn_syms_defined=0`, FSELF (`0x1D3D154F`, `integrity: valid`), verified 64 KiB `.exfat`, and clean PS5 hardware smoke run (`14/14` executed tests `PASS`, incl. 180 NES frames; `2` explicit `SKIP`s; sustained gameplay & remaining 5-core hardware tests pending) |
 | **Standalone native engines & modern JIT tracks** | Active roadmap | `Snes9x`, `Gambatte`, `mGBA`, `Beetle PSX HW + Lightrec`, `Flycast`, `Dolphin`, `RPCS3`, `Azahar`, `Vita3K`, `Cemu`, `Mupen64Plus`, `PPSSPP`, `PCSX2`, `xemu`, `Xenia` ([`docs/STATUS.md`](docs/STATUS.md)) |
 | **Ecosystem survey & rescue backlog** | Cataloged | 25+ existing native PS5 emulators & runtimes analyzed with license boundaries ([`docs/NATIVE-PS5-EMULATOR-SURVEY.md`](docs/NATIVE-PS5-EMULATOR-SURVEY.md)) |
 
@@ -89,7 +92,7 @@ clearly labeled), or build a read-only local TSV catalogue:
 python3 frontend/tools/import_library.py roots.json library.tsv
 ```
 
-### Cross-build the 4-core / 7-system native PS5 shelf
+### Cross-build the 6-core / 10-system native PS5 shelf
 
 Requires a public `ps5-payload-dev/sdk` installation and `ps5-native-tool`
 finalizer (no proprietary SDK material included):
