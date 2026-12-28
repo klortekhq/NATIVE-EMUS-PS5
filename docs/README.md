@@ -5,6 +5,7 @@
 - [Architecture](ARCHITECTURE.md)
 - [BIOS-free and full-console strategy](BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md)
 - [Native PS5 emulator survey](NATIVE-PS5-EMULATOR-SURVEY.md)
+- [PC emulator, fork & Open-BIOS watch](PC-EMULATOR-AND-FORK-WATCH.md)
 - [Complete system catalog](../systems/README.md)
 - [Complete 60-target system matrix](COMPLETE-SYSTEM-MATRIX.md)
 - [Emulator workspaces](../emulators/README.md)

@@ -40,7 +40,7 @@ git clone --filter=blob:none "$REPO" "$CORE"
 git -C "$CORE" checkout --detach "$PIN"
 
 CORE_LIB="$OUT/freeintv_libretro.a"
-make -C "$CORE" platform=unix STATIC_LINKING=1 \
+make -j"${JOBS:-$(nproc)}" -C "$CORE" platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR" \
   -j"${JOBS:-$(nproc)}"

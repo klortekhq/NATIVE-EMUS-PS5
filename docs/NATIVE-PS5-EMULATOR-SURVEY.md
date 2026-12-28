@@ -20,6 +20,7 @@ goals.
 | **PlayTendoh** | `premohq/PlayTendoh` | 21 systems (`Cemu`, `Azahar`, `melonDS`, `Eden`, `Eglantine`, `Dolphin`, libretro) | `GPL-3.0-or-later` (derived cores keep own licenses) | HLE-first for GC/Wii, Wii U, 3DS, DS (`FreeBIOS`), classics | Unified TV/DualSense launcher, 31 languages, sandbox elevation, crash-triage guide, `drakmor/ps5-native-app-boilerplate` fetch |
 | **PS5_RetroArch** | `mihawk-99/PS5_RetroArch` | 35+ libretro cores / 44+ systems | `GPL-3.0` (cores keep own licenses) | Tier A/B BIOS-free where supported; optional user BIOS | Proven PS5 ABI coverage for `FCEUmm`, `Snes9x`, `mGBA`, `Genesis Plus GX`, `PicoDrive`, `Beetle` cores, `Mupen64Plus-Next`, `PPSSPP`, `Dolphin`, `Flycast`, `melonDS DS`, `DOSBox Pure`, `ScummVM` |
 | **PS5SX2** | `Swordpdf/PS5SX2` | PS2 (`PCSX2`, x86-64 JIT + Vulkan) | `GPL-3.0` (review vendored parts) | User-supplied PS2 BIOS | Mature PS5 JIT mappings, Zen 2 tuning, flexible-memory shim, CHD/ISO/NFS support, crash triage |
+| **PS4SX2** | `iHaiDeeZ/PS4SX2` | PS2 (PS4 port built on `PS5SX2`) | `GPL-3.0` | PS2 BIOS / `OpenPS2BIOS` watch | Cross-console AMD APU fix parity with `PS5SX2` |
 | **PS5SX3** | `Swordpdf/PS5SX3` | PS3 (`RPCS3`, LLVM + Vulkan/RADV) | `GPL-2.0` | User-supplied official PS3 firmware | Standard vs fast-build A/B approach, FSR3 path replacing earlier frame-gen |
 | **KB-RPCS3** | `kamb205/KB-RPCS3` | PS3 (`RPCS3` alpha) | `NOASSERTION` (audit required) | User-supplied official PS3 firmware | Secondary reference for PS3 thread/memory bring-up |
 | **PS5SXP** | `Swordpdf/PS5SXP` | PSP (`PPSSPP`) | `GPL-3.0` | 100% HLE (no BIOS needed) | Native standalone packaging, installer helper, CHD/ISO support |
@@ -78,4 +79,4 @@ goals.
    - Treat `NOASSERTION` repositories as behavioral/architectural references only until individual file licenses are verified.
    - Require reproducible build output and physical hardware verification before promoting any engine status.
 
-See [`BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md`](BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md) and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).
+See [`BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md`](BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md), [`PC-EMULATOR-AND-FORK-WATCH.md`](PC-EMULATOR-AND-FORK-WATCH.md), and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).

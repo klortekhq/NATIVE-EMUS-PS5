@@ -42,7 +42,7 @@ CC="$OUT/toolwrap/cc"
 CXX="$OUT/toolwrap/cxx"
 
 CORE_LIB="$OUT/libgambatte_libretro.a"
-make -C "$CORE" -f Makefile.libretro \
+make -j"$(nproc)" -C "$CORE" -f Makefile.libretro \
   platform=unix STATIC_LINKING=1 HAVE_NETWORK=0 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR"

@@ -75,7 +75,7 @@ Where technically and legally feasible, avoid requiring user-supplied BIOS files
 
 Never bundled and never fetched; user places legitimate own dumps in `/data/NATIVE-EMUS-PS5/system/<system>/` without blocking any Tier A/B system:
 
-- **PlayStation 2** (`PCSX2` commercial games; continue tracking open-BIOS research)
+- **PlayStation 2** (`PCSX2` commercial games; actively tracking [`TamaribaEmu/OpenPS2BIOS`](https://github.com/TamaribaEmu/OpenPS2BIOS), `MIT`, experimental clean-room replacement)
 - **PlayStation 3** (`RPCS3` — official `PS3UPDAT.PUP` firmware)
 - **Nintendo Switch** (owner `prod.keys` and firmware)
 - **Xbox** (`xemu` — MCPX / BIOS / HDD image)
@@ -92,5 +92,5 @@ All upstream adaptations must record source URL, pinned revision, license, compa
    - `Eglantine-Community v1.2.0` + `tasarren/Lichii`: `ScratchBuffer`, `PipelineLayoutCache`, and `TextureCache` fixes.
    - `PS5_Mariachii` + `nxformat V1.0.4`, `premohq/PS5CEMU-HAR`, and `ps5-payload-dev/sdk v0.50` upgrade assessment.
    - Recompilation references: `RecompCore`, `rexglue-sdk`, `Retro-Runtime`, `ps3recomp`, and `PS2Recomp`.
-   - Full ecosystem comparison and credits: [`NATIVE-PS5-EMULATOR-SURVEY.md`](NATIVE-PS5-EMULATOR-SURVEY.md) and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).
+   - Full ecosystem comparison and credits: [`NATIVE-PS5-EMULATOR-SURVEY.md`](NATIVE-PS5-EMULATOR-SURVEY.md), [`PC-EMULATOR-AND-FORK-WATCH.md`](PC-EMULATOR-AND-FORK-WATCH.md), and [`../ACKNOWLEDGMENTS.md`](../ACKNOWLEDGMENTS.md).
 4. **Compatibility & honest reporting:** Every system transitions from tracked -> cross-built -> host-tested -> console-smoke -> gameplay-verified strictly via recorded evidence (`result.tsv`, logs, hashes).

@@ -29,7 +29,7 @@ echo "$SHA  $OUT/core.tar.gz" | sha256sum -c -
 tar -xzf "$OUT/core.tar.gz" -C "$SRC"
 mv "$SRC/snes9x-$PIN" "$CORE"
 CORE_LIB="$OUT/libsnes9x_libretro.a"
-make -C "$CORE/libretro" -f Makefile \
+make -j"$(nproc)" -C "$CORE/libretro" -f Makefile \
   platform=unix STATIC_LINKING=1 STATIC_LINKING_LINK=1 \
   TARGET="$CORE_LIB" CC="$CC" CXX="$CXX" AR="$AR"
 [[ -s "$CORE_LIB" ]] || { echo "missing Snes9x archive" >&2; exit 3; }

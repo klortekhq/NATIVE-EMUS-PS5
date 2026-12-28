@@ -38,7 +38,7 @@ tar -xzf "$OUT/core.tar.gz" -C "$SRC"
 mv "$SRC/Genesis-Plus-GX-$PIN" "$CORE"
 
 CORE_LIB="$OUT/libgenesis_plus_gx_libretro.a"
-make -C "$CORE" -f Makefile.libretro \
+make -j"${JOBS:-$(nproc)}" -C "$CORE" -f Makefile.libretro \
   -j"${JOBS:-$(nproc)}" \
   platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \

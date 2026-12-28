@@ -7,6 +7,7 @@
   <a href="docs/COMPLETE-SYSTEM-MATRIX.md">System Matrix</a> ·
   <a href="docs/BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md">BIOS-Free Strategy</a> ·
   <a href="docs/NATIVE-PS5-EMULATOR-SURVEY.md">PS5 Emulator Survey</a> ·
+  <a href="docs/PC-EMULATOR-AND-FORK-WATCH.md">PC Forks &amp; Recomp Watch</a> ·
   <a href="docs/STATUS.md">Status</a> ·
   <a href="ACKNOWLEDGMENTS.md">Acknowledgments</a>
 </p>
@@ -53,7 +54,7 @@ isolated console QA harness.
 | Track | Current state | Details |
 |---|---|---|
 | **Host runtime, corehost & frontend** | Verified | `23/23` CTest host tests and `9/9` Python integration tests passing |
-| **Unified 4-core / 7-system native shelf** | Cross-built & packaged | `FCEUmm` (NES), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision), and `O2EM` (Odyssey2 / Videopac) statically linked with `dyn_syms_defined=0`, finalized FSELF (`0x1D3D154F`, `integrity: valid`), and verified 64 KiB `.exfat` images — **physical PS5 hardware validation pending** |
+| **Unified 6-core / 10-system native shelf** | `SMOKE_PASS` on PS5 (`NEQA00001`) | `FCEUmm` (NES), `Snes9x` (SNES), `Gambatte` (GB, GBC), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision), and `O2EM` (Odyssey2 / Videopac) statically linked with native PS5 `_start` CRT, `dyn_syms_defined=0`, FSELF (`0x1D3D154F`, `integrity: valid`), verified 64 KiB `.exfat`, and clean PS5 hardware smoke run (`14/14` executed tests `PASS`, incl. 180 NES frames; `2` explicit `SKIP`s; sustained gameplay & remaining 5-core hardware tests pending) |
 | **Standalone native engines & modern JIT tracks** | Active roadmap | `Snes9x`, `Gambatte`, `mGBA`, `Beetle PSX HW + Lightrec`, `Flycast`, `Dolphin`, `RPCS3`, `Azahar`, `Vita3K`, `Cemu`, `Mupen64Plus`, `PPSSPP`, `PCSX2`, `xemu`, `Xenia` ([`docs/STATUS.md`](docs/STATUS.md)) |
 | **Ecosystem survey & rescue backlog** | Cataloged | 25+ existing native PS5 emulators & runtimes analyzed with license boundaries ([`docs/NATIVE-PS5-EMULATOR-SURVEY.md`](docs/NATIVE-PS5-EMULATOR-SURVEY.md)) |
 

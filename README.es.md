@@ -7,6 +7,7 @@
   <a href="docs/COMPLETE-SYSTEM-MATRIX.md">Matriz de Sistemas</a> ·
   <a href="docs/BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md">Estrategia Sin BIOS</a> ·
   <a href="docs/NATIVE-PS5-EMULATOR-SURVEY.md">Análisis de Emuladores PS5</a> ·
+  <a href="docs/PC-EMULATOR-AND-FORK-WATCH.md">Watch PC/Forks/Recomp</a> ·
   <a href="docs/STATUS.md">Estado</a> ·
   <a href="ACKNOWLEDGMENTS.md">Agradecimientos</a>
 </p>
@@ -55,7 +56,7 @@ aislado para consola.
 | Área | Estado | Detalle |
 |---|---|---|
 | **Runtime, corehost y frontend en host** | Verificado | `23/23` tests CTest y `9/9` pruebas Python de integración en verde |
-| **Estantería nativa 4 cores / 7 sistemas** | Compilado y empaquetado | `FCEUmm` (NES), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision) y `O2EM` (Odyssey2 / Videopac) enlazados estáticamente (`dyn_syms_defined=0`), FSELF (`0x1D3D154F`, `integrity: valid`) e imágenes `.exfat` de 64 KiB verificadas — **validación física en PS5 pendiente** |
+| **Estantería nativa 6 cores / 10 sistemas** | `SMOKE_PASS` en PS5 (`NEQA00001`) | `FCEUmm` (NES), `Snes9x` (SNES), `Gambatte` (GB, GBC), `Genesis Plus GX` (SG-1000, Master System, Game Gear, Mega Drive), `FreeIntv` (Intellivision) y `O2EM` (Odyssey2 / Videopac) enlazados estáticamente con CRT nativo `_start`, `dyn_syms_defined=0`, FSELF (`0x1D3D154F`, `integrity: valid`), `.exfat` de 64 KiB verificado y prueba automática real en PS5 (`14/14` tests ejecutados `PASS`, incl. 180 frames NES; `2` `SKIP` explícitos; jugabilidad sostenida y smoke de los otros 5 cores pendientes) |
 | **Motores nativos independientes y rutas JIT** | En hoja de ruta | `Snes9x`, `Gambatte`, `mGBA`, `Beetle PSX HW + Lightrec`, `Flycast`, `Dolphin`, `RPCS3`, `Azahar`, `Vita3K`, `Cemu`, `Mupen64Plus`, `PPSSPP`, `PCSX2`, `xemu`, `Xenia` ([`docs/STATUS.md`](docs/STATUS.md)) |
 | **Estudio del ecosistema PS5 nativo** | Catalogado | Más de 25 emuladores y runtimes nativos PS5 analizados con licencias y mejoras rescatables ([`docs/NATIVE-PS5-EMULATOR-SURVEY.md`](docs/NATIVE-PS5-EMULATOR-SURVEY.md)) |
 
@@ -83,7 +84,7 @@ etiquetados como demostración) o genera un catálogo TSV local de solo lectura:
 python3 frontend/tools/import_library.py roots.json library.tsv
 ```
 
-### Compilación cruzada PS5 (4 cores / 7 sistemas)
+### Compilación cruzada PS5 (6 cores / 10 sistemas)
 
 Requiere un SDK público `ps5-payload-dev/sdk` y `ps5-native-tool` (este
 repositorio no incluye material propietario de Sony):

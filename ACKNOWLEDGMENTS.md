@@ -15,7 +15,7 @@ affiliation, or bundling of its code inside this repository.
 - **[John Törnblom](https://github.com/john-tornblom) & [ps5-payload-dev](https://github.com/ps5-payload-dev)** — public `ps5-payload-dev/sdk`, `elfldr`, and foundational PS5 homebrew tooling.
 - **[libre-sce-dev](https://github.com/libre-sce-dev/sdk)** — open-source PS4/PS5 homebrew SDK built with stock LLVM/Clang.
 - **pacbrew** — reusable PS5 ports and toolchain libraries.
-- **BlackBearReloaded** — `ps5-native-app-boilerplate`, `ps5-opengl`, `ProsperoEden`, and `ProsperoLight` native application runtime research.
+- **BlackBearReloaded** — `ps5-native-app-boilerplate` (`GPL-3.0-or-later`; source of `tools/ps5/native_app_crt.cpp` native `_start` startup), `ps5-opengl`, `ProsperoEden`, and `ProsperoLight` native application runtime research.
 - **Drakmor** — preserving `drakmor/ps5-native-app-boilerplate` and community PS5 homebrew infrastructure.
 - **[PSBrew](https://github.com/PSBrew/MkPFS)** — `MkPFS` exFAT/PFS image packing and verification utility.
 - **VoidWhisper, Gezine, Earthonion, and EchoStretch** — foundational PS5 homebrew, mounting, and runtime ecosystem engineering.
@@ -60,12 +60,22 @@ Thank you to the teams making BIOS-free, legally redistributable emulation possi
 
 - `mGBA` built-in HLE BIOS (`MPL-2.0`)
 - `melonDS` FreeBIOS (`GPL-3.0`)
-- `PCSX-Redux` OpenBIOS (`MIT`)
+- [`TamaribaEmu/OpenPS2BIOS`](https://github.com/TamaribaEmu/OpenPS2BIOS) (`MIT`, experimental PS2 replacement)
+- [`pcsx-redux/pcsx-redux`](https://github.com/pcsx-redux/pcsx-redux) OpenBIOS (`MIT`)
 - `SameBoy` boot ROMs (`MIT`)
 - `Flycast` built-in HLE BIOS
 - `Dolphin` IPL-HLE and DSP-HLE
 - `PPSSPP` and `Xenia` HLE runtime layers
 - `AltirraOS`, `EmuTOS` (`GPL-2.0`), `AROS` Kickstart, `C-BIOS` (`BSD-2-Clause`), and `OpenSE BASIC`
+
+## Cross-Platform PC Emulators & Community Fork Contributors
+
+Special thanks to the cross-platform emulator teams and community fork maintainers whose open engineering advances shader compilation, RADV/Vulkan stability, memory safety, and BIOS-free research:
+
+- **[Tasa (`tasarren`)](https://github.com/tasarren)** — `Lichii` single-candidate compute routing, `DriverQueued` inline compilation, shader-job memory tracing, `lichii-dlss` (`MIT`), and `vkd3d-proton` watch branches.
+- **[zortos293](https://github.com/zortos293)** (`Lichii`, `Lichii-Rewrite`, `Lichii-rust`, `XSEmu`), **[lethevimlet](https://github.com/lethevimlet/lichii-bc250)** (RADV `GFX1013` GPU/ASTC/JIT fixes), **[Frizti](https://github.com/Frizti/Fritchii)**, **[BuildCraft-Team](https://github.com/BuildCraft-Team/lichii-dusk)**, **[Shakoquo](https://github.com/Shakoquo/Lichii-sharkiix-version)**, **[Syyrhc](https://github.com/Syyrhc/Lichii-Ally)**, **[justr4mzi](https://github.com/justr4mzi/hortensia)**, **[Yousofalali](https://github.com/Yousofalali/guarana)**, and **[Balemuni](https://github.com/Balemuni/pulse-of-time)**.
+- **[shadps4-emu](https://github.com/shadps4-emu/shadPS4)**, **[FelipePrado0](https://github.com/FelipePrado0/SpartanPort)**, **[DiscoStarslayer](https://github.com/DiscoStarslayer/pcsx2-reliquary)**, **[AzaharPlus](https://github.com/AzaharPlus/AzaharPlus)**, **[JesseTG](https://github.com/JesseTG/melonds-ds)**, **[hydr0fx](https://github.com/hydr0fx/melonDS-Multiplayer)**, **[nckstwrt](https://github.com/nckstwrt/Vita3K-Plus)**, **[ymir-emu](https://github.com/ymir-emu/Ymir)**, **[gopher64](https://github.com/gopher64/gopher64)**, **[ares-emulator](https://github.com/ares-emulator/ares)**, **[skylersaleh](https://github.com/skylersaleh/SkyEmu)**, **[86Box](https://github.com/86Box/86Box)**, **[TASEmulators](https://github.com/TASEmulators/BizHawk)**, and **[DevYukine](https://github.com/DevYukine/rom-converto)**.
+- **PS5 graphics & recompilation community:** **[Cloudiny](https://github.com/Cloudiny)**, **[Nazky](https://github.com/Nazky/plume-ps5)**, **[BlackBearRevived](https://github.com/BlackBearRevived/ps5-opengl)**, **[N64Recomp](https://github.com/N64Recomp/N64Recomp)**, and **[hedge-dev](https://github.com/hedge-dev/XenonRecomp)**.
 
 ## Networking, Shaders, Recompilation & UI Ecosystem
 

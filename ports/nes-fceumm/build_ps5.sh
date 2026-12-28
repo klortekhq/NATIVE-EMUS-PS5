@@ -40,7 +40,7 @@ tar -xzf "$OUT/fceumm.tar.gz" -C "$SRC"
 mv "$SRC/libretro-fceumm-$PIN" "$CORE"
 
 CORE_LIB="$OUT/libfceumm_libretro.a"
-make -C "$CORE" -f Makefile.libretro \
+make -j"${JOBS:-$(nproc)}" -C "$CORE" -f Makefile.libretro \
   -j"${JOBS:-$(nproc)}" \
   platform=unix STATIC_LINKING=1 \
   TARGET="$CORE_LIB" \
