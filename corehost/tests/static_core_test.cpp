@@ -1,5 +1,6 @@
 #include <corehost/static_core.hpp>
 #include <ps5rt/input.hpp>
+#include <ps5rt/io.hpp>
 #include <cassert>
 #include <cstring>
 #include <string>
@@ -11,6 +12,7 @@ using namespace corehost;
 namespace mock {
 lr::Environment env{}; lr::VideoRefresh video{}; lr::AudioSample audio{}; lr::AudioBatch batch{}; lr::InputPoll poll{}; lr::InputState input{};
 bool init_called=false, load_called=false, unload_called=false, deinit_called=false;
+std::size_t last_size=0; bool allow_any_size=false;
 std::uint8_t sram[8]{};
 std::vector<std::pair<unsigned, unsigned>> controller_calls;
 void set_env(lr::Environment v){env=v;} void set_video(lr::VideoRefresh v){video=v;} void set_audio(lr::AudioSample v){audio=v;} void set_batch(lr::AudioBatch v){batch=v;} void set_poll(lr::InputPoll v){poll=v;} void set_input(lr::InputState v){input=v;}
@@ -25,7 +27,7 @@ void init(){
 void deinit(){deinit_called=true;}
 void info(lr::SystemInfo* out){ assert(out); *out={"Mock","1","rom",false,false}; }
 void controller(unsigned port,unsigned device){controller_calls.emplace_back(port,device);}
-bool load(const lr::GameInfo* info){load_called=info&&info->path&&info->data&&info->size==4; return load_called;}
+bool load(const lr::GameInfo* info){last_size=info?info->size:0; load_called=info&&info->path&&info->data&&(allow_any_size?info->size>0:info->size==4); return load_called;}
 void unload(){unload_called=true;}
 void av(lr::SystemAvInfo* out){ assert(out); out->geometry={320,240,640,480,4.0f/3.0f}; out->timing={60.0,44100.0}; }
 void run(){poll(); static std::uint32_t pix[4]={}; video(pix,2,2,8); std::int16_t samples[4]={1,1,2,2}; batch(samples,2);}
@@ -36,6 +38,40 @@ bool load_state(const void* p,std::size_t n){return n==4&&std::memcmp(p,"TEST",4
 void* memory(unsigned id){return id==lr::memory_save_ram?sram:nullptr;}
 std::size_t memory_size(unsigned id){return id==lr::memory_save_ram?sizeof(sram):0;}
 }
+
+namespace {
+constexpr char kMockEmusHexId[] =
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+class MockEmusReader final : public ps5rt::RandomAccessReader {
+public:
+  explicit MockEmusReader(std::string bytes) : bytes_(std::move(bytes)) {}
+  ps5rt::Result size(std::uint64_t& out) const noexcept override {
+    out = bytes_.size();
+    return ps5rt::Result::success();
+  }
+  ps5rt::Result read_at(std::uint64_t offset, std::span<std::byte> dest,
+                        std::size_t& out_read) noexcept override {
+    out_read = 0;
+    if (offset > bytes_.size()) return {ps5rt::ErrorCode::invalid_argument, 0, "oob"};
+    const auto avail = bytes_.size() - static_cast<std::size_t>(offset);
+    out_read = dest.size() < avail ? dest.size() : avail;
+    if (out_read) std::memcpy(dest.data(), bytes_.data() + offset, out_read);
+    return ps5rt::Result::success();
+  }
+private:
+  std::string bytes_;
+};
+
+ps5rt::Result open_mock_emus(std::string_view uri, ps5rt::OpenMode mode,
+                             ps5rt::RandomAccessReaderPtr& out) noexcept {
+  if (mode != ps5rt::OpenMode::read_only) return {ps5rt::ErrorCode::unsupported, 0, "ro"};
+  if (uri.find(kMockEmusHexId) == std::string_view::npos)
+    return {ps5rt::ErrorCode::io_error, 0, "not found"};
+  out = std::make_unique<MockEmusReader>("EMUS-REMOTE-ROM-DATA");
+  return ps5rt::Result::success();
+}
+} // namespace
 
 int main(){
   const char* path="/tmp/corehost_mock.rom";
@@ -119,5 +155,20 @@ int main(){
   assert(core.load_state(state.data(),state.size()));
   core.shutdown(); assert(mock::unload_called&&mock::deinit_called);
   std::remove(path);
+  
+  // Verify StaticCore loads non-need_fullpath ROMs through registered emus:// reader.
+  {
+    assert(ps5rt::register_random_access_backend("emus", open_mock_emus));
+    StaticCore remote_core("mock-emus", api, {"/system", "/save"}, hooks);
+    std::string emus_err;
+    assert(remote_core.initialize(emus_err));
+    mock::allow_any_size = true;
+    const std::string uri = std::string("emus://mock:8787/") + kMockEmusHexId + "/game.nes";
+    assert(remote_core.load_path(uri, emus_err));
+    assert(mock::last_size == std::strlen("EMUS-REMOTE-ROM-DATA"));
+    assert(!remote_core.load_path("emus://mock:8787/deadbeef/missing.nes", emus_err));
+    remote_core.shutdown();
+    assert(ps5rt::unregister_random_access_backend("emus", open_mock_emus));
+  }
   return 0;
 }

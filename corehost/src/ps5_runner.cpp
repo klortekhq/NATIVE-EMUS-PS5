@@ -23,6 +23,78 @@ extern "C" std::int32_t sceKernelUsleep(std::uint32_t microseconds);
 namespace corehost {
 namespace {
 
+bool safe_identity(std::string_view value) noexcept {
+  if (value.empty() || value.size() > 96 || value == "." || value == "..")
+    return false;
+  for (const unsigned char c : value)
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+          (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.'))
+      return false;
+  return true;
+}
+
+bool safe_emus_uri(std::string_view uri) noexcept {
+  constexpr std::string_view kPrefix = "emus://";
+  if (!uri.starts_with(kPrefix) || uri.size() > 4096)
+    return false;
+  const auto rest = uri.substr(kPrefix.size());
+  const auto slash = rest.find('/');
+  if (slash == std::string_view::npos || slash == 0 || slash + 1 >= rest.size())
+    return false;
+  const auto authority = rest.substr(0, slash);
+  for (const unsigned char c : authority) {
+    if (c <= 32 || c == 127 || c == '\\' || c == '?' || c == '#')
+      return false;
+  }
+  const auto resource = rest.substr(slash + 1);
+  const auto meta_slash = resource.find('/');
+  const auto id = resource.substr(0, meta_slash);
+  if (id.size() != 64)
+    return false;
+  for (const char ch : id) {
+    const bool hex = (ch >= '0' && ch <= '9') ||
+                     (ch >= 'a' && ch <= 'f') ||
+                     (ch >= 'A' && ch <= 'F');
+    if (!hex) return false;
+  }
+  if (meta_slash != std::string_view::npos) {
+    auto rel = resource.substr(meta_slash + 1);
+    if (rel.empty()) return false;
+    while (!rel.empty()) {
+      const auto next = rel.find('/');
+      const auto piece = rel.substr(0, next);
+      if (piece.empty() || piece == "." || piece == "..")
+        return false;
+      for (const unsigned char c : piece) {
+        if (c < 32 || c == 127 || c == '\\' || c == '?' || c == '#')
+          return false;
+      }
+      if (next == std::string_view::npos) break;
+      rel.remove_prefix(next + 1);
+    }
+  }
+  return true;
+}
+
+bool safe_local_content(std::string_view path) noexcept {
+  if (path.size() > 4096 ||
+      !(path.starts_with("/data/") || path.starts_with("/mnt/usb0/") ||
+        path.starts_with("/mnt/usb1/") || path.starts_with("/app0/")))
+    return false;
+  while (!path.empty()) {
+    const auto slash = path.find('/');
+    const auto piece = path.substr(0, slash);
+    if (piece == "." || piece == "..")
+      return false;
+    for (const unsigned char c : piece)
+      if (c < 32 || c == 127 || c == '\\' || c == ':')
+        return false;
+    if (slash == path.npos) break;
+    path.remove_prefix(slash + 1);
+  }
+  return true;
+}
+
 bool file_exists(const std::string& path) noexcept {
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (!f) return false;
@@ -130,6 +202,14 @@ int run_linked_core_ps5(
     const Ps5RunnerConfig& config,
     lr::StaticApi api) noexcept {
   if (!config.app_name || !config.system_key || !config.data_root)
+    return 2;
+
+  const bool explicit_content = config.content_path != nullptr;
+  if (explicit_content != (config.save_identity != nullptr) ||
+      (explicit_content && (!safe_identity(config.save_identity) ||
+       !safe_identity(config.system_key) ||
+       !(safe_emus_uri(config.content_path) ||
+         (safe_local_content(config.content_path) && file_exists(config.content_path))))))
     return 2;
 
   const std::string base = config.data_root;
@@ -285,6 +365,7 @@ int run_linked_core_ps5(
   }
 
   const std::string content =
+      explicit_content ? config.content_path :
       pick_content(root, config.system_key, config.default_content);
   std::fprintf(stderr, "content=%s\n", content.c_str());
 
@@ -341,7 +422,8 @@ int run_linked_core_ps5(
     return 22;
   }
 
-  const std::string sram = save_path(content, save_dir);
+  const std::string sram = explicit_content ?
+      save_dir + "/" + config.save_identity + ".srm" : save_path(content, save_dir);
   load_sram(core, sram);
 
   std::uint64_t frames = 0;
@@ -375,3 +457,4 @@ int run_linked_core_ps5(
 }
 
 } // namespace corehost
+

@@ -2,6 +2,7 @@
 #include <corehost/vfs.hpp>
 
 #include <ps5rt/input.hpp>
+#include <ps5rt/io.hpp>
 
 #include <cstdarg>
 #include <cstdio>
@@ -139,32 +140,31 @@ bool StaticCore::load_path(std::string_view path, std::string& error) {
   info.path = stable_path.c_str();
 
   if (!system_info_.need_fullpath) {
-    std::FILE* f = std::fopen(stable_path.c_str(), "rb");
-    if (!f) {
+    ps5rt::RandomAccessReaderPtr reader;
+    if (!ps5rt::open_random_access(stable_path, ps5rt::OpenMode::read_only, reader) || !reader) {
       error = "cannot open content";
       return false;
     }
-    if (std::fseek(f, 0, SEEK_END) != 0) {
-      std::fclose(f);
-      error = "cannot seek content";
-      return false;
-    }
-    const long n = std::ftell(f);
-    if (n < 0 || static_cast<unsigned long>(n) > 512ul * 1024ul * 1024ul ||
-        std::fseek(f, 0, SEEK_SET) != 0) {
-      std::fclose(f);
+    std::uint64_t total_bytes = 0;
+    if (!reader->size(total_bytes) || total_bytes > 512ull * 1024ull * 1024ull) {
       error = "content size invalid";
       return false;
     }
-    content_buffer_.resize(static_cast<std::size_t>(n));
-    const auto got = content_buffer_.empty()
-        ? 0u
-        : std::fread(content_buffer_.data(), 1, content_buffer_.size(), f);
-    std::fclose(f);
-    if (got != content_buffer_.size()) {
-      content_buffer_.clear();
-      error = "content read failed";
-      return false;
+    content_buffer_.resize(static_cast<std::size_t>(total_bytes));
+    std::uint64_t offset = 0;
+    constexpr std::size_t kChunk = 256u * 1024u;
+    while (offset < total_bytes) {
+      const auto remain = static_cast<std::size_t>(total_bytes - offset);
+      const auto want = remain < kChunk ? remain : kChunk;
+      std::size_t got = 0;
+      auto dest = std::span<std::byte>(
+          reinterpret_cast<std::byte*>(content_buffer_.data() + offset), want);
+      if (!reader->read_at(offset, dest, got) || got == 0) {
+        content_buffer_.clear();
+        error = "content read failed";
+        return false;
+      }
+      offset += got;
     }
     info.data = content_buffer_.empty() ? nullptr : content_buffer_.data();
     info.size = content_buffer_.size();

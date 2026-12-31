@@ -4,7 +4,7 @@ The last recovered project pack before this repository was initialized is:
 
 - `EMU_PS5_FAMILY_M8_2026-09-30.zip`
 - generated 2026-09-30
-- recovered from the project's prior ChatGPT file library
+- archived pre-repository engineering snapshot
 - approximately 4.2 MB compressed / 12 MB extracted
 - 321 files
 

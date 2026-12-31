@@ -1,0 +1,90 @@
+name: native-shelf-build
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'corehost/**'
+      - 'runtime/**'
+      - '.github/workflows/shelf-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-shelf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-shelf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: menu
+            linked_nes: 0
+            linked_multi: 0
+            qa: 0
+            pie: shelf_pie.elf
+          - variant: nes-link-contract
+            linked_nes: 1
+            linked_multi: 0
+            qa: 0
+            pie: shelf_pie.elf
+          - variant: multi-core-contract
+            linked_nes: 0
+            linked_multi: 1
+            qa: 0
+            pie: shelf_pie.elf
+          - variant: physical-qa-contract
+            linked_nes: 0
+            linked_multi: 1
+            qa: 1
+            pie: shelf_qa_pie.elf
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portable regressions
+        run: |
+          cmake -S . -B shelf-host -DNATIVE_SHELF_HOST_TESTS=ON
+          cmake --build shelf-host --target native-shelf-test native-shelf-preview --parallel 2
+          ctest --test-dir shelf-host -R native-shelf --output-on-failure
+          python3 -m unittest discover -s frontend/tests -p 'test_*.py'
+          node --check frontend/preview/shelf.js
+      - name: Install existing pinned public SDK
+        run: bash tools/ps5/install_pinned_payload_sdk.sh
+      - name: Cross-link native shelf (disabled content launch)
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+          SHELF_LINK_NES: ${{ matrix.linked_nes }}
+          SHELF_LINK_MULTI: ${{ matrix.linked_multi }}
+          SHELF_QA: ${{ matrix.qa }}
+          OUT: ${{ github.workspace }}/build/ps5/shelf-${{ matrix.variant }}
+        run: bash frontend/tools/build_ps5.sh
+      - name: Preserve cross-linked PIE independently of external finalizer
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-shelf-${{ matrix.variant }}-pie-unvalidated
+          path: |
+            build/ps5/shelf-${{ matrix.variant }}/${{ matrix.pie }}
+            build/ps5/shelf-${{ matrix.variant }}/PIE_SHA256SUMS
+          if-no-files-found: error
+      - name: Finalize native binary
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+          OUT: ${{ github.workspace }}/build/ps5/shelf-${{ matrix.variant }}
+        run: |
+          bash tools/ps5/finalize_native_pie.sh "$OUT/${{ matrix.pie }}" "$OUT/native"
+          printf '%s\n' 'Cross-built only; not physically validated; launch disabled' > "$OUT/native/STATUS.txt"
+      - name: Upload native candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-shelf-${{ matrix.variant }}-unvalidated
+          path: |
+            build/ps5/shelf-${{ matrix.variant }}/native/eboot.elf
+            build/ps5/shelf-${{ matrix.variant }}/native/eboot.bin
+            build/ps5/shelf-${{ matrix.variant }}/native/NATIVE_SHA256SUMS
+            build/ps5/shelf-${{ matrix.variant }}/native/STATUS.txt
+          if-no-files-found: error

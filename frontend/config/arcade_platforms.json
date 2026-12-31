@@ -1,0 +1,14 @@
+[
+  {"id":"triforce","name":"Sega / Namco / Nintendo Triforce","core":"Dolphin Triforce","status":"research","format":"iso gcm","render":"hardware","reference":"https://github.com/dolphin-emu/dolphin"},
+  {"id":"chihiro","name":"Sega Chihiro","core":"xemu-derived research","status":"research","format":"chd iso","render":"hardware","reference":"https://github.com/xemu-project/xemu"},
+  {"id":"system246","name":"Namco System 246 / 256","core":"PCSX2-derived research","status":"research","format":"chd iso","render":"hardware","reference":"https://github.com/PCSX2/pcsx2"},
+  {"id":"system357","name":"Namco System 357 / 369","core":"RPCS3-derived research","status":"research","format":"iso pkg","render":"hardware","reference":"https://github.com/RPCS3/rpcs3"},
+  {"id":"taitotypex","name":"Taito Type X / X2 / X3","core":"TeknoParrot profile (Windows host only)","status":"metadata-only","format":"","render":"external","reference":"https://github.com/teknogods/TeknoParrotUI"},
+  {"id":"lindbergh","name":"Sega Lindbergh","core":"Lindbergh Loader / board port research","status":"metadata-only","format":"","render":"external","reference":"https://github.com/lindbergh-loader/lindbergh-loader"},
+  {"id":"ringedge","name":"Sega RingEdge / RingWide / RingEdge 2","core":"TeknoParrot profile (Windows host only)","status":"metadata-only","format":"","render":"external","reference":"https://github.com/teknogods/TeknoParrotUI"},
+  {"id":"seganu","name":"Sega Nu / ALLS","core":"TeknoParrot profile (Windows host only)","status":"metadata-only","format":"","render":"external","reference":"https://github.com/teknogods/TeknoParrotUI"},
+  {"id":"rawthrills","name":"Raw Thrills PC arcade","core":"TeknoParrot profile (Windows host only)","status":"metadata-only","format":"","render":"external","reference":"https://github.com/teknogods/TeknoParrotUI"},
+  {"id":"konamipc","name":"Konami PC arcade","core":"SpiceTools / board port research","status":"metadata-only","format":"","render":"external","reference":"https://github.com/spicetools/spicetools"},
+  {"id":"laserdisc","name":"Laserdisc arcade","core":"Hypseus Singe","status":"research","format":"txt","render":"software","reference":"https://github.com/DirtBagXon/hypseus-singe"},
+  {"id":"teknoparrot","name":"TeknoParrot (perfiles)","core":"Importador de metadatos XML; sin ejecución Windows","status":"metadata-only","format":"","render":"external","reference":"https://github.com/teknogods/TeknoParrotUI"}
+]

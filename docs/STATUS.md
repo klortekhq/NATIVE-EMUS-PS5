@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-12-28
 
 This document distinguishes **verified public scene progress** from **our repository implementation state**.
 
@@ -13,6 +13,16 @@ This document distinguishes **verified public scene progress** from **our reposi
 - M8 and earlier recovered artifacts remain documented separately under `legacy/` and `artifacts/`.
 
 A directory or contract does **not** mean that the corresponding emulator is already built or playable from this repository. Status claims remain evidence-based.
+
+## Unified 6-core / 10-system native shelf build & PS5 smoke validation (2026-12-28)
+
+- **Six statically isolated cores / ten BIOS-free systems:** cross-built with `ps5-payload-dev/sdk v0.42` (`frontend/tools/build_ps5.sh`, `SHELF_LINK_MULTI=1`), linking `FCEUmm` (`nes`), `Snes9x` (`snes`), `Gambatte` (`gb`, `gbc`), `Genesis Plus GX` (`sg1000`, `mastersystem`, `gamegear`, `megadrive`), `FreeIntv` (`intellivision`), and `O2EM` (`odyssey2`) with `dyn_syms_defined=0`, zero `libkernel_web`, zero `kernel_mprotect`, and zero raw `syscall` instructions.
+- **Native PS5 startup & runtime fixes:** replaced the payload `crt1.o` / `-lkernel_web` entrypoint (which crashed with `SIGSEGV` at `RIP=0x1` in native app mode) with `tools/ps5/native_app_crt.cpp` (`BlackBearReloaded/ps5-native-app-boilerplate`, `GPL-3.0-or-later`), switched `build_ps5.sh` to `-nodefaultlibs` with PS5 `.sprx` stubs before `-lc++/-lc` so `mmap` resolves to `libkernel.prx`, and added `tools/ps5/native_app_runtime.cpp` (flexible-memory allocations `>= 512 KiB` via `sceKernelMapFlexibleMemory` / `sceKernelReleaseFlexibleMemory` and clean exit via `sceSystemServiceLoadExec("exit", nullptr)` to avoid `libSceLibcInternal` `exit()` `SIGSYS`).
+- **Finalized native artifacts (`0x1D3D154F`, `integrity: valid`, MkPFS 1.0.0 64 KiB `.exfat` verified):**
+  - Production (`NEPS00001`): `eboot.bin` (`24,929,764 B`, SHA-256 `9e1c9cd9ffe37cc04b9138aeb9dd63ab7ce2aabb7cb7263bfb3e9012d0eb37b0`), `NEPS00001-prod.exfat` (`26,869,760 B`, SHA-256 `176c4354a7970875fd844e7e57c70479d756f2b88c3b2db6f8b78273fb70710c`).
+  - QA (`NEQA00001`): `eboot.bin` (`24,945,492 B`, SHA-256 `26ddafcea2ad0b11c584f7db3c61b95c894a7b4087a57f65f74c45527c30f135`), `NEQA00001-qa.exfat` (`26,869,760 B`, SHA-256 `d9ef9a86ed1667f9c9c569a97d00c4a32187cd51a038e1acc3366beec7a29933`).
+- **Physical PS5 QA smoke result (`NEQA00001`, run `qa-775b15ebfdaf448f9c0300c65394cee5`):** **`SMOKE_PASS`** (`errors: []`, zero crashes, clean exit/unmount with `error=0`). Verified `PASS` on physical hardware: `storage.roundtrip`, `runtime.app`, `videoout.open`, `videoout.present`, `input.initialize`, `input.poll` (`1` connected controller), `audioout.open`, `audioout.write_silence`, `core.nes.init`, `core.nes.load`, `core.nes.frames` (180 frames + video callbacks), `core.nes.audio_callbacks`, `core.nes.state_roundtrip`, and `core.nes.shutdown`. `vulkan.device_present` and `firmware.identity` remain explicit `SKIP`s; sustained gameplay, commercial library checks, visual/audio human inspection, and the other 5 linked cores' hardware smoke runs remain pending (`auto_enable_production: false`).
+- **Reference watch expansion:** added `docs/PC-EMULATOR-AND-FORK-WATCH.md` covering active PC emulators, community forks, and static recompilation ecosystems, and updated `docs/BIOS-FREE-AND-FULL-CONSOLE-STRATEGY.md` (including `TamaribaEmu/OpenPS2BIOS`) and `docs/NATIVE-PS5-EMULATOR-SURVEY.md`.
 
 ## Repository-native PS5 cross-builds
 
@@ -111,3 +121,11 @@ These are especially useful for hardening AudioOut, DualSense, VFS, packaging an
 - Workflow **37160191512** completed the exact pinned RADV build/link and uploaded artifact **11287755203** with PIE + native `eboot.elf` + `eboot.bin`; physical-console boot/rendering remains unverified.
 
 See `systems/ps1/README.md` for the weighted percentage.
+
+
+## Remote streaming integration (`emus://` + `SERVER-EMUS-PS5`)
+
+- `corehost::StaticCore::load_path()` now reads memory-loaded ROMs through `ps5rt::open_random_access()`, transparently supporting local paths, `file://`, `usb://`, `smb://`, and `emus://` (validated with a mock `emus://` backend in `corehost-static`).
+- `corehost::run_linked_core_ps5()` accepts validated `emus://<authority>/<64-hex-id>[/<safe-relative-path>]` URIs without requiring a local file check.
+- `frontend/tools/build_ps5.sh` adds opt-in `SHELF_LINK_EMUS=1` (`io_emu_server.cpp` + `-lSceHttp -lSceSsl`), and `frontend/src/ps5_main.cpp` initializes `ps5rt::initialize_emu_server_backend()` from optional `/data/NATIVE-EMUS-PS5/emu-server.conf`.
+- `frontend/tools/sync_server_catalog.py` pulls and strictly validates `GET /api/v1/shelf/library.tsv` from `SERVER-EMUS-PS5` (tested against an ephemeral HTTP server in `frontend/tests/test_sync_server_catalog.py`).

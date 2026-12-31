@@ -6,6 +6,10 @@
 #include <cstring>
 #include <emmintrin.h>
 #include <new>
+#include <cerrno>
+#include <cstdio>
+#include <fcntl.h>
+#include <unistd.h>
 
 extern "C" {
 std::size_t sceKernelGetDirectMemorySize();
@@ -109,6 +113,7 @@ struct VideoDevice::Impl {
   void* frames[2]{};
   std::uint64_t flip_status[16]{};
   int back{};
+  int last_submitted{-1};
   bool registered{};
   bool rect_valid[2]{};
   std::uint32_t rect_x[2]{};
@@ -140,6 +145,7 @@ struct VideoDevice::Impl {
       return false;
     (void)sceVideoOutWaitVblank(handle);
     (void)sceVideoOutGetFlipStatus(handle, flip_status);
+    last_submitted = index;
     back = 1 - index;
     return true;
   }
@@ -163,6 +169,7 @@ struct VideoDevice::Impl {
     }
     frames[0] = frames[1] = nullptr;
     back = 0;
+    last_submitted = -1;
     rect_valid[0] = rect_valid[1] = false;
   }
 };
@@ -286,6 +293,41 @@ Result VideoDevice::present(const VideoFrame& f) noexcept {
   return impl_->flip()
       ? Result::success()
       : Result{ErrorCode::system_error, 0, "sceVideoOutSubmitFlip failed"};
+}
+
+Result VideoDevice::capture_submitted_ppm(const char* path) noexcept {
+  if (!path || !*path) return {ErrorCode::invalid_argument, 0, "capture path required"};
+  if (!impl_ || impl_->handle < 0 || impl_->last_submitted < 0)
+    return {ErrorCode::system_error, 0, "no submitted VideoOut buffer"};
+  int fd = ::open(path, O_WRONLY | O_CREAT | O_EXCL, 0644);
+  if (fd < 0) return {ErrorCode::io_error, errno, "capture open failed"};
+  const auto write_all = [fd](const void* data, std::size_t count) {
+    const auto* p = static_cast<const unsigned char*>(data);
+    while (count) {
+      auto n = ::write(fd, p, count);
+      if (n < 0 && errno == EINTR) continue;
+      if (n <= 0) return false;
+      p += n; count -= static_cast<std::size_t>(n);
+    }
+    return true;
+  };
+  char header[64];int n = std::snprintf(header, sizeof header, "P6\n%u %u\n255\n", kWidth, kHeight);
+  bool ok = n > 0 && write_all(header, static_cast<std::size_t>(n));
+  const auto* base = static_cast<const std::uint8_t*>(impl_->frames[impl_->last_submitted]);
+  std::uint8_t row[kWidth * 3];
+  for (std::uint32_t y = 0; ok && y < kHeight; ++y) {
+    for (std::uint32_t x = 0; x < kWidth; ++x) {
+      std::uint32_t c;std::memcpy(&c, base + ps5_tiled_rgba8_offset(x,y,kWidth), 4);
+      row[x*3] = static_cast<std::uint8_t>(c >> 16);
+      row[x*3+1] = static_cast<std::uint8_t>(c >> 8);
+      row[x*3+2] = static_cast<std::uint8_t>(c);
+    }
+    ok = write_all(row, sizeof row);
+  }
+  if (ok) ok = ::fsync(fd) == 0;
+  const int error = errno; if (::close(fd) < 0) ok = false;
+  if (!ok) { ::unlink(path); return {ErrorCode::io_error, error, "capture write failed"}; }
+  return Result::success();
 }
 
 void VideoDevice::close() noexcept {

@@ -42,7 +42,7 @@ CC="$OUT/toolwrap/cc"
 CXX="$OUT/toolwrap/cxx"
 
 CORE_LIB="$OUT/libgambatte_libretro.a"
-make -C "$CORE" -f Makefile.libretro \
+make -j"$(nproc)" -C "$CORE" -f Makefile.libretro \
   platform=unix STATIC_LINKING=1 HAVE_NETWORK=0 \
   TARGET="$CORE_LIB" \
   CC="$CC" CXX="$CXX" AR="$AR"
@@ -50,8 +50,9 @@ make -C "$CORE" -f Makefile.libretro \
 [[ -s "$CORE_LIB" ]] || { echo "Gambatte static archive missing" >&2; exit 4; }
 
 if command -v nm >/dev/null 2>&1; then
+  NM_OUT="$(nm "$CORE_LIB" 2>/dev/null)"
   for sym in retro_init retro_deinit retro_load_game retro_run retro_unload_game; do
-    nm "$CORE_LIB" 2>/dev/null | grep -q "[[:space:]]$sym$" || {
+    grep -q "[[:space:]]$sym$" <<<"$NM_OUT" || {
       echo "required core symbol missing: $sym" >&2
       exit 5
     }
@@ -112,6 +113,10 @@ for src in "${HOST_COMMON[@]}"; do
   COMMON_OBJECTS+=("$obj")
 done
 
+LM_FLAG=()
+if [[ -f "$PS5_PAYLOAD_SDK/target/lib/libm.a" || -f "$PS5_PAYLOAD_SDK/target/lib/libm.so" ]]; then
+  LM_FLAG=(-lm)
+fi
 build_title() {
   local id="$1"
   local main="$2"
@@ -130,7 +135,7 @@ build_title() {
     -Wl,-T,"$PIE_LINKER" \
     -Wl,--version-script="$ROOT/tools/ps5/app-hidden.map" \
     -Wl,--exclude-libs,ALL \
-    -pthread -lm \
+    -pthread "${LM_FLAG[@]}" \
     -lSceAudioOut -lScePad -lSceUserService -lSceVideoOut -lSceSystemService
 
   [[ -s "$pie" ]] || { echo "missing $id PIE" >&2; exit 6; }
